@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Semantic status colors */
+  --color-success: #10B981;
+  --color-on-success: #00291B;
+  --color-warning: #F59E0B;
+  --color-on-warning: #2B1900;
+
+  /* SciVision dark navy & charcoal foundation with calibrated cyan/teal accents */
+  --color-dark-primary: #22D3EE;
+  --color-dark-on-primary: #041A21;
+  --color-dark-primary-container: #0E7490;
+  --color-dark-on-primary-container: #ECFEFF;
+  --color-dark-secondary: #14B8A6;
+  --color-dark-on-secondary: #04201C;
+  --color-dark-secondary-container: #0F766E;
+  --color-dark-on-secondary-container: #F0FDFA;
+  --color-dark-tertiary: #60A5FA;
+  --color-dark-on-tertiary: #06152B;
+  --color-dark-tertiary-container: #1D4ED8;
+  --color-dark-on-tertiary-container: #EFF6FF;
+  --color-dark-error: #FDA4AF;
+  --color-dark-on-error: #4C0519;
+  --color-dark-error-container: #881337;
+  --color-dark-on-error-container: #FFE4E6;
+  --color-dark-background: #060911;
+  --color-dark-on-background: #F8FAFC;
+  --color-dark-surface: #060911;
+  --color-dark-surface-dim: #05080F;
+  --color-dark-surface-bright: #1E293B;
+  --color-dark-surface-container-lowest: #04070D;
+  --color-dark-surface-container-low: #0B101B;
+  --color-dark-surface-container: #101726;
+  --color-dark-surface-container-high: #162033;
+  --color-dark-surface-container-highest: #1E293B;
+  --color-dark-on-surface: #F1F5F9;
+  --color-dark-surface-variant: #1E293B;
+  --color-dark-on-surface-variant: #94A3B8;
+  --color-dark-outline: #475569;
+  --color-dark-outline-variant: #1E293B;
+
+  /* Selective editorial paper surface tokens for scholarly references */
+  --color-paper-surface: #FFFFFF;
+  --color-paper-ink: #0F172A;
+  --color-paper-muted: #475569;
+  --color-paper-rule: #E2E8F0;
+
+  /* Typography */
+  --font-display: "Faustina", Georgia, serif;
+  --font-headline: "Faustina", Georgia, serif;
+  --font-title: "Poppins", system-ui, sans-serif;
+  --font-body: "Poppins", system-ui, sans-serif;
+  --font-label: "Poppins", system-ui, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #060911;
+    color: #F1F5F9;
+    color-scheme: dark;
+    font-family: "Poppins", system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #060911;
+    color: #F1F5F9;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.synthia-stage-bg {
+  background: radial-gradient(
+    circle at 50% 38%,
+    rgba(14, 116, 144, 0.14) 0%,
+    rgba(15, 23, 36, 0.9) 48%,
+    #060911 100%
+  );
+}
+
+.synthia-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #04070D;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+input[type="range"].sci-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #1E293B;
+  border-radius: 9999px;
+  outline: none;
+}
+input[type="range"].sci-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #22D3EE;
+  border: 2px solid #060911;
+  cursor: pointer;
+}
+input[type="range"].sci-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #22D3EE;
+  border: 2px solid #060911;
+  cursor: pointer;
+}

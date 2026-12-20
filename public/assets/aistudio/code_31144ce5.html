@@ -1,0 +1,568 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SciVision — Saved Research</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 32 32&#39;%3E%3Crect width=&#39;32&#39; height=&#39;32&#39; rx=&#39;8&#39; fill=&#39;%23060911&#39;/%3E%3Ccircle cx=&#39;16&#39; cy=&#39;16&#39; r=&#39;10&#39; fill=&#39;none&#39; stroke=&#39;%2360A5FA&#39; stroke-width=&#39;1.75&#39;/%3E%3Ccircle cx=&#39;16&#39; cy=&#39;16&#39; r=&#39;3.5&#39; fill=&#39;%2360A5FA&#39;/%3E%3Ccircle cx=&#39;24&#39; cy=&#39;9&#39; r=&#39;2&#39; fill=&#39;%2393C5FD&#39;/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#10B981',
+        'on-success': '#00291B',
+        'warning': '#F59E0B',
+        'on-warning': '#2B1900',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0284C7',
+        'light-on-secondary': '#131313',
+        'light-secondary-container': '#0EA5E9',
+        'light-on-secondary-container': '#333333',
+        'light-tertiary': '#B45309',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D97706',
+        'light-on-tertiary-container': '#2A2A2A',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#090D16',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#090D16',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0B101B',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#60A5FA',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#06152B',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#93C5FD',
+        'dark-on-secondary': '#071E3D',
+        'dark-secondary-container': '#1D4ED8',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#FBBF24',
+        'dark-on-tertiary': '#2E1A00',
+        'dark-tertiary-container': '#D97706',
+        'dark-on-tertiary-container': '#2A2A2A',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#060911',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#060911',
+        'dark-surface-dim': '#060911',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#04060C',
+        'dark-surface-container-low': '#0B101B',
+        'dark-surface-container': '#101726',
+        'dark-surface-container-high': '#162033',
+        'dark-surface-container-highest': '#1E293B',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-variant': '#1E293B',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#090D16',
+        'dark-inverse-primary': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Faustina"', 'sans-serif'],
+        'headline': ['"Faustina"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'opening-sequence': '2800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'opening-sequence': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'opening-sequence': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Faustina:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    #sidebar {
+      transition: width 300ms cubic-bezier(0.2, 0, 0, 1), transform 300ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    #app-shell {
+      transition: padding-left 300ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    @media (min-width: 1024px) {
+      #app-shell[data-sidebar-collapsed="false"] { padding-left: 290px; }
+      #app-shell[data-sidebar-collapsed="true"] { padding-left: 116px; }
+      #sidebar[data-collapsed="true"] { width: 76px; }
+      #sidebar[data-collapsed="true"] .sidebar-label,
+      #sidebar[data-collapsed="true"] .sidebar-section-label { display: none; }
+      #sidebar[data-collapsed="true"] .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+      #sidebar[data-collapsed="true"] .new-research-btn { width: 44px; height: 44px; padding: 0; justify-content: center; margin-left: auto; margin-right: auto; }
+      #sidebar[data-collapsed="true"] .brand-header { flex-direction: column; gap: 8px; padding-top: 14px; padding-bottom: 12px; height: auto; }
+      #sidebar[data-collapsed="true"] .active-indicator { display: none; }
+    }
+    .nav-tooltip {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease-out, transform 150ms ease-out;
+      transform: translateX(-4px);
+    }
+    @media (min-width: 1024px) {
+      #sidebar[data-collapsed="true"] .nav-item:hover .nav-tooltip,
+      #sidebar[data-collapsed="true"] .nav-item:focus-visible .nav-tooltip {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <div id="app-shell" data-sidebar-collapsed="false" class="min-h-[1024px] bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" hidden class="fixed inset-0 z-40 bg-dark-surface-container-lowest/80 lg:hidden" aria-hidden="true"></div>
+
+    <!-- Detached Floating Sidebar Island -->
+    <aside id="sidebar" data-collapsed="false" data-mobile-open="false" aria-label="Primary Sidebar" class="fixed top-5 left-5 bottom-5 z-50 w-[250px] -translate-x-[295px] lg:translate-x-0 bg-dark-surface-container/95 border border-dark-outline-variant rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.65)] flex flex-col justify-between overflow-hidden">
+      <div class="flex-1 overflow-y-auto flex flex-col">
+        <div class="brand-header h-16 px-gutter-md border-b border-dark-outline-variant flex items-center justify-between gap-gutter-sm shrink-0">
+          <a href="../scivision-home-synthia/SciVisionHomeSynthia.html" class="flex items-center gap-gutter-sm min-w-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <div class="w-9 h-9 shrink-0 rounded-md bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <circle cx="20" cy="20" r="14" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="4 3"></circle>
+                <ellipse cx="20" cy="20" rx="16" ry="6.5" transform="rotate(-26 20 20)" stroke="#93C5FD" stroke-width="1.4"></ellipse>
+                <circle cx="20" cy="20" r="4" fill="#60A5FA"></circle>
+                <circle cx="31" cy="11" r="2.2" fill="#10B981"></circle>
+              </svg>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface leading-tight">SciVision</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">SV</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Explore. Visualise. Understand.</span>
+            </div>
+          </a>
+          <button id="collapse-sidebar-btn" type="button" aria-label="Toggle sidebar (Ctrl+B)" title="Toggle sidebar (Ctrl+B)" class="hidden lg:flex w-8 h-8 rounded-md items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary shrink-0">
+            <span class="material-symbols-outlined text-title-lg" id="collapse-icon">chevron_left</span>
+          </button>
+        </div>
+
+        <div class="p-gutter-sm shrink-0">
+          <a href="../universal-research/UniversalResearchWorkspace.html" class="new-research-btn relative group flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-md bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container hover:text-dark-on-primary-container transition-colors">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">New Research</span>
+          </a>
+        </div>
+
+        <nav aria-label="Main navigation" class="px-gutter-sm pb-gutter-sm flex flex-col gap-1">
+          <span data-design-text-token="mono-sm" class="sidebar-section-label px-gutter-md pt-1 pb-0.5 font-mono text-mono-sm text-dark-on-surface-variant">WORKSPACE</span>
+          <a href="../scivision-home-synthia/SciVisionHomeSynthia.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Home</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Home</span>
+          </a>
+          <a href="../universal-research/UniversalResearchWorkspace.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">science</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Universal Research</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Universal Research</span>
+          </a>
+          <a href="../scivision-home-synthia/SciVisionHomeSynthia.html#discovery-heading" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Discover</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Discover</span>
+          </a>
+          <a href="../climate-earth/ClimateEarthWorkspace.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">thermostat</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Climate &amp; Earth</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Climate &amp; Earth</span>
+          </a>
+          <a href="../space-astronomy/SpaceAstronomyWorkspace.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">public</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Space &amp; Astronomy</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Space &amp; Astronomy</span>
+          </a>
+          <a href="../dataset-analysis/DatasetAnalysisWorkspace.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">table_chart</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Dataset Analysis</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Dataset Analysis</span>
+          </a>
+          <a href="../universal-research/UniversalResearchWorkspace.html#references-heading" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Reference Research</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Reference Research</span>
+          </a>
+
+          <span data-design-text-token="mono-sm" class="sidebar-section-label px-gutter-md pt-3 pb-0.5 font-mono text-mono-sm text-dark-on-surface-variant">LIBRARY</span>
+          <a href="../research-history/ResearchHistoryWorkspace.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Research History</span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Research History</span>
+          </a>
+          <a href="#" aria-current="page" class="nav-item relative group flex items-center justify-between px-gutter-md py-2 rounded-md bg-dark-surface-container-high border border-dark-primary/25 text-dark-on-surface transition-colors">
+            <span class="flex items-center gap-gutter-sm min-w-0">
+              <span class="material-symbols-outlined text-title-lg text-dark-primary" aria-hidden="true">bookmark</span>
+              <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Saved Research</span>
+            </span>
+            <span class="active-indicator w-1 h-4 rounded-full bg-dark-primary shrink-0" aria-hidden="true"></span>
+            <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Saved Research</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-dark-outline-variant flex flex-col gap-1 shrink-0">
+        <a href="../settings/SettingsWorkspace.html" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Settings</span>
+          <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Settings</span>
+        </a>
+        <a href="../settings/SettingsWorkspace.html#about-heading" class="nav-item relative group flex items-center gap-gutter-sm px-gutter-md py-2 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface transition-colors">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">help</span>
+          <span data-design-text-token="label-md" class="sidebar-label font-label text-label-md">Help &amp; About</span>
+          <span class="nav-tooltip hidden lg:block absolute left-full ml-3 px-2.5 py-1 rounded bg-dark-surface-container-highest border border-dark-outline-variant text-label-sm text-dark-on-surface whitespace-nowrap z-50 shadow-lg">Help &amp; About</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 h-16 px-page-margin border-b border-dark-outline-variant bg-dark-surface-container-lowest/95 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden w-9 h-9 rounded-md bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center text-dark-on-surface-variant hover:text-dark-on-surface shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <span class="material-symbols-outlined text-dark-primary text-title-lg" aria-hidden="true">bookmark</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface truncate">Saved Research</span>
+          <span data-design-text-token="mono-sm" class="hidden sm:inline font-mono text-mono-sm text-dark-on-surface-variant">· Curated Scientific Library</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span id="saved-count-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary px-2.5 py-1 rounded bg-dark-surface-container border border-dark-outline-variant tabular-nums">6 Saved Items</span>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-[1220px] w-full mx-auto px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+
+        <!-- Library Header & Category Tabs -->
+        <section aria-labelledby="saved-heading" class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div>
+              <h1 id="saved-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface text-balance">Curated Scientific Library</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Bookmarked investigations, public datasets, interactive charts, peer-reviewed papers, and personal research notes.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-xs border-b border-dark-outline-variant pb-gutter-sm" role="tablist" aria-label="Saved library categories">
+            <button type="button" role="tab" aria-selected="true" data-cat="all" class="cat-tab px-3 py-1.5 rounded bg-dark-primary-container text-dark-on-primary-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">All Saved (6)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-cat="investigations" class="cat-tab px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Investigations</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-cat="datasets" class="cat-tab px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Datasets</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-cat="charts" class="cat-tab px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Charts &amp; Diagrams</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-cat="references" class="cat-tab px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Scholarly References</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-cat="notes" class="cat-tab px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Notes</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Saved Grid -->
+        <section aria-label="Saved Items Grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+
+          <!-- Saved Investigation -->
+          <article class="saved-card h-full rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md" data-cat="investigations">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">SAVED INVESTIGATION</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Dec 20, 2026</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Earth&#39;s Radiative Energy Imbalance &amp; Ocean Heat Uptake</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Complete explanation with CERES EBAF net flux measurements (+0.95 W/m²), radiative balance diagram, and 3 peer-reviewed references.</p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">NOAA CERES · IPCC AR6</span>
+              <a href="../universal-research/UniversalResearchWorkspace.html" class="px-3 py-1.5 rounded bg-dark-primary text-dark-on-primary hover:bg-dark-primary-container hover:text-dark-on-primary-container">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Open Workspace</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Saved Dataset -->
+          <article class="saved-card h-full rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md" data-cat="datasets">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">SAVED DATASET</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">1,420 × 6 CSV</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">NOAA GHCN &amp; Mauna Loa CO2 Combined Series</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Cleaned monthly station temperature anomalies paired with atmospheric CO2 ppm (1958–2025). Pearson r = -0.81 on Arctic ice extent.</p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Verified Public Dataset</span>
+              <a href="../dataset-analysis/DatasetAnalysisWorkspace.html" class="px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-primary hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Inspect Dataset</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Saved Chart -->
+          <article class="saved-card h-full rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md" data-cat="charts">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">SAVED VISUALISATION</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">JWST NIRISS</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">K2-18b Atmospheric Transmission Spectrum</h2>
+              <div class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-sm">
+                <svg viewBox="0 0 400 90" class="w-full h-20" role="img" aria-label="Mini transmission spectrum preview">
+                  <line x1="16" y1="72" x2="384" y2="72" stroke="#1E293B" stroke-width="1"></line>
+                  <path d="M 20 60 L 65 56 L 105 30 L 145 52 L 195 26 L 240 48 L 285 20 L 335 45 L 380 40" fill="none" stroke="#60A5FA" stroke-width="2.2"></path>
+                  <circle cx="105" cy="30" r="3.5" fill="#10B981"></circle>
+                  <circle cx="195" cy="26" r="3.5" fill="#60A5FA"></circle>
+                  <circle cx="285" cy="20" r="3.5" fill="#FBBF24"></circle>
+                </svg>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">CH4 &amp; CO2 absorption bands</span>
+              <a href="../space-astronomy/SpaceAstronomyWorkspace.html" class="px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-primary hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-md" class="font-label text-label-md">View in Space Console</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Saved Scholarly Reference 1 (Selective Pure-White Editorial Surface) -->
+          <article class="saved-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md" data-cat="references">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">SCHOLARLY REFERENCE</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2023 · ApJL</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Carbon-bearing Molecules in a Possible Hycean Atmosphere (K2-18b)</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Madhusudhan, N. et al. · The Astrophysical Journal Letters, 956(1), L13. DOI: 10.3847/2041-8213/acf577</p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Peer-Reviewed · Open Access</span>
+              <a href="../space-astronomy/SpaceAstronomyWorkspace.html" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Open Citation</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Saved Scholarly Reference 2 (Selective Pure-White Editorial Surface) -->
+          <article class="saved-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md" data-cat="references">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary">SCHOLARLY REFERENCE</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">2021 · IPCC AR6</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">The Earth&#39;s Energy Budget, Climate Feedbacks, and Climate Sensitivity</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Forster, P. et al. · Climate Change 2021: The Physical Science Basis, Chapter 7, Cambridge University Press.</p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-light-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Peer-Reviewed · Synthesis</span>
+              <a href="../universal-research/UniversalResearchWorkspace.html" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Open Citation</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- Saved Research Note -->
+          <article class="saved-card h-full rounded-lg bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md" data-cat="notes">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-tertiary">RESEARCH NOTE</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Dec 18, 2026</span>
+              </div>
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Correlation vs. Causation Check on Arctic Sea Ice Series</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Remember to isolate seasonal solar insolation cycles before interpreting the r = -0.81 slope against global CO2 concentration.</p>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Attached to Dataset Analysis</span>
+              <a href="../dataset-analysis/DatasetAnalysisWorkspace.html" class="px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-primary hover:bg-dark-surface-container-high">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Open Note Context</span>
+              </a>
+            </div>
+          </article>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.cat-tab');
+      const cards = document.querySelectorAll('.saved-card');
+      const badge = document.getElementById('saved-count-badge');
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const cat = tab.getAttribute('data-cat') || 'all';
+          tabs.forEach((t) => {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'cat-tab px-3 py-1.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface-variant hover:text-dark-on-surface';
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'cat-tab px-3 py-1.5 rounded bg-dark-primary-container text-dark-on-primary-container';
+
+          let shown = 0;
+          cards.forEach((card) => {
+            const match = cat === 'all' || card.getAttribute('data-cat') === cat;
+            card.hidden = !match;
+            if (match) shown += 1;
+          });
+          if (badge) {
+            badge.textContent = shown === 1 ? '1 Saved Item' : shown + ' Saved Items';
+          }
+        });
+      });
+
+      const appShell = document.getElementById('app-shell');
+      const sidebar = document.getElementById('sidebar');
+      const collapseBtn = document.getElementById('collapse-sidebar-btn');
+      const collapseIcon = document.getElementById('collapse-icon');
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const backdrop = document.getElementById('sidebar-backdrop');
+
+      function setSidebarCollapsed(collapsed, persist) {
+        if (!sidebar || !appShell) return;
+        sidebar.setAttribute('data-collapsed', String(collapsed));
+        appShell.setAttribute('data-sidebar-collapsed', String(collapsed));
+        if (collapseIcon) collapseIcon.textContent = collapsed ? 'chevron_right' : 'chevron_left';
+        if (collapseBtn) collapseBtn.setAttribute('aria-expanded', String(!collapsed));
+        if (persist) {
+          try { localStorage.setItem('scivision_sidebar_collapsed', String(collapsed)); } catch (e) {}
+        }
+      }
+
+      try {
+        const saved = localStorage.getItem('scivision_sidebar_collapsed');
+        if (saved === 'true') setSidebarCollapsed(true, false);
+      } catch (e) {}
+
+      if (collapseBtn) {
+        collapseBtn.addEventListener('click', () => {
+          const isCollapsed = sidebar && sidebar.getAttribute('data-collapsed') === 'true';
+          setSidebarCollapsed(!isCollapsed, true);
+        });
+      }
+
+      function openMobileDrawer() {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.remove('-translate-x-[295px]');
+        backdrop.hidden = false;
+      }
+
+      function closeMobileDrawer() {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.add('-translate-x-[295px]');
+        backdrop.hidden = true;
+      }
+
+      if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeMobileDrawer);
+      if (sidebar) {
+        sidebar.querySelectorAll('.nav-item').forEach((item) => {
+          item.addEventListener('click', () => {
+            if (window.innerWidth < 1024) closeMobileDrawer();
+          });
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          const isCollapsed = sidebar && sidebar.getAttribute('data-collapsed') === 'true';
+          setSidebarCollapsed(!isCollapsed, true);
+        } else if (e.key === 'Escape') {
+          closeMobileDrawer();
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

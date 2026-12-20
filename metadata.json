@@ -1,0 +1,6 @@
+{
+  "name": "SciVision",
+  "description": "Explore. Visualise. Understand. A scientific intelligence console for investigating datasets, simulations, and scholarly references across disciplines.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

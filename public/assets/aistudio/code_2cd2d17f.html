@@ -1,0 +1,608 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SciVision — Explore. Visualise. Understand.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 32 32&#39;%3E%3Crect width=&#39;32&#39; height=&#39;32&#39; rx=&#39;8&#39; fill=&#39;%230A0F11&#39;/%3E%3Ccircle cx=&#39;16&#39; cy=&#39;16&#39; r=&#39;10&#39; fill=&#39;none&#39; stroke=&#39;%236CD3F7&#39; stroke-width=&#39;1.75&#39;/%3E%3Ccircle cx=&#39;16&#39; cy=&#39;16&#39; r=&#39;3.5&#39; fill=&#39;%236CD3F7&#39;/%3E%3Ccircle cx=&#39;24&#39; cy=&#39;9&#39; r=&#39;2&#39; fill=&#39;%23ADC6FF&#39;/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#10B981',
+        'on-success': '#00291B',
+        'warning': '#F59E0B',
+        'on-warning': '#2B1900',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2563EB',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#0284C7',
+        'light-on-secondary': '#131313',
+        'light-secondary-container': '#0EA5E9',
+        'light-on-secondary-container': '#333333',
+        'light-tertiary': '#B45309',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#D97706',
+        'light-on-tertiary-container': '#2A2A2A',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#090D16',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#090D16',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#0B101B',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#60A5FA',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#06152B',
+        'dark-primary-container': '#2563EB',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#93C5FD',
+        'dark-on-secondary': '#071E3D',
+        'dark-secondary-container': '#1D4ED8',
+        'dark-on-secondary-container': '#FFFFFF',
+        'dark-tertiary': '#FBBF24',
+        'dark-on-tertiary': '#2E1A00',
+        'dark-tertiary-container': '#D97706',
+        'dark-on-tertiary-container': '#2A2A2A',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#450A0A',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#060911',
+        'dark-on-background': '#FFFFFF',
+        'dark-surface': '#060911',
+        'dark-surface-dim': '#060911',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#04060C',
+        'dark-surface-container-low': '#0B101B',
+        'dark-surface-container': '#101726',
+        'dark-surface-container-high': '#162033',
+        'dark-surface-container-highest': '#1E293B',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-variant': '#1E293B',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#64748B',
+        'dark-outline-variant': '#1E293B',
+        'dark-inverse-surface': '#FFFFFF',
+        'dark-inverse-on-surface': '#090D16',
+        'dark-inverse-primary': '#1D4ED8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Faustina"', 'sans-serif'],
+        'headline': ['"Faustina"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'opening-sequence': '2800ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'opening-sequence': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'opening-sequence': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Faustina:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    #sidebar[data-collapsed="true"] { width: 72px; }
+    #sidebar[data-collapsed="true"] .sidebar-label { display: none; }
+    #sidebar[data-collapsed="true"] .sidebar-profile-meta { display: none; }
+    #sidebar[data-collapsed="true"] .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      #scivision-intro { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+
+  <!-- Opening Experience Overlay (Triggered via "Replay Opening" or ?intro=1; respects prefers-reduced-motion) -->
+  <div id="scivision-intro" hidden class="fixed inset-0 z-50 bg-dark-surface-container-lowest flex flex-col items-center justify-center p-gutter-xl transition-opacity duration-surface-enter ease-surface-enter">
+    <canvas id="intro-particles" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+    <div id="intro-brand" class="relative z-10 flex flex-col items-center text-center gap-gutter-md opacity-0 transition-opacity duration-surface-enter ease-surface-enter">
+      <div class="w-16 h-16 rounded-xl bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center">
+        <svg class="w-10 h-10" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="14" stroke="#6CD3F7" stroke-width="1.5" stroke-dasharray="4 3"></circle>
+          <ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-28 20 20)" stroke="#ADC6FF" stroke-width="1.5"></ellipse>
+          <circle cx="20" cy="20" r="4.5" fill="#6CD3F7"></circle>
+          <circle cx="31" cy="11" r="2.2" fill="#ADC6FF"></circle>
+          <circle cx="9" cy="28" r="2" fill="#6CD3F7"></circle>
+        </svg>
+      </div>
+      <div class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="display-lg" class="font-display text-display-lg text-dark-on-surface">SciVision</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-dark-primary tracking-wide">Explore. Visualise. Understand.</span>
+      </div>
+    </div>
+    <button id="skip-intro-btn" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="absolute bottom-8 right-8 z-20 inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label transition-colors duration-state-change hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+      <span data-design-text-token="label-md" class="font-label text-label-md">Skip intro</span>
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+    </button>
+  </div>
+
+  <!-- Application Shell -->
+  <div class="min-h-[1024px] flex bg-dark-surface text-dark-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Collapsible Left Sidebar -->
+    <aside id="sidebar" data-collapsed="false" class="w-[272px] shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant flex flex-col justify-between transition-colors duration-state-change" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-gutter-md border-b border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+          <a href="#" class="flex items-center gap-gutter-sm min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded">
+            <div class="w-9 h-9 shrink-0 rounded bg-dark-surface-container border border-dark-outline-variant flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <circle cx="20" cy="20" r="14" stroke="#6CD3F7" stroke-width="1.75" stroke-dasharray="4 3"></circle>
+                <ellipse cx="20" cy="20" rx="16" ry="7" transform="rotate(-28 20 20)" stroke="#ADC6FF" stroke-width="1.5"></ellipse>
+                <circle cx="20" cy="20" r="4" fill="#6CD3F7"></circle>
+                <circle cx="31" cy="11" r="2.2" fill="#ADC6FF"></circle>
+              </svg>
+            </div>
+            <div class="sidebar-label flex flex-col min-w-0">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface leading-tight">SciVision</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-primary">Discovery Console</span>
+            </div>
+          </a>
+          <button id="collapse-sidebar-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Collapse sidebar" class="inline-flex items-center justify-center w-8 h-8 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-title-lg" id="collapse-icon">chevron_left</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="p-gutter-sm flex flex-col gap-gutter-xs">
+          <a href="#" aria-current="page" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-primary font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Home</span>
+          </a>
+          <a href="../universal-research/UniversalResearchWorkspace.html" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">science</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Universal Research</span>
+          </a>
+          <a href="#climate-workspace" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">thermostat</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Explore Climate</span>
+          </a>
+          <a href="#space-workspace" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">public</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Explore Space</span>
+          </a>
+          <a href="#reference-workspace" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Reference Research</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-dark-outline-variant"></div>
+
+          <a href="#history" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Research History</span>
+          </a>
+          <a href="#saved" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bookmark</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Saved Research</span>
+          </a>
+          <a href="#settings" class="nav-item flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom User Profile (No auth required) -->
+      <div class="p-gutter-md border-t border-dark-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 shrink-0 rounded-full bg-dark-surface-container-high border border-dark-outline-variant flex items-center justify-center text-dark-primary font-label">
+          <span data-design-text-token="label-md" class="font-label text-label-md">AR</span>
+        </div>
+        <div class="sidebar-profile-meta flex flex-col min-w-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface">Aarav Rao</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Student · Open Access</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Utility Bar -->
+      <header class="h-16 px-page-margin border-b border-dark-outline-variant bg-dark-surface-container-lowest flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-dark-primary text-title-lg" aria-hidden="true">explore</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">SciVision · Explore. Visualise. Understand.</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="replay-intro-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface font-label transition-colors duration-state-change hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Play opening</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 px-page-margin py-gutter-xl max-w-[1160px] w-full mx-auto flex flex-col gap-section">
+
+        <!-- Hero & Universal Research Input -->
+        <section aria-labelledby="hero-heading" class="flex flex-col gap-gutter-lg pt-gutter-md">
+          <div class="flex flex-col gap-gutter-sm max-w-3xl">
+            <h1 id="hero-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-dark-on-surface text-balance">Explore the science behind everything.</h1>
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant text-pretty max-w-prose">Turn scientific questions and public datasets into visual discoveries you can understand.</p>
+          </div>
+
+          <!-- Research Query Box -->
+          <form id="home-search-form" class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md focus-within:border-dark-primary transition-colors duration-state-change">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-dark-primary text-headline-sm shrink-0" aria-hidden="true">science</span>
+              <textarea id="research-query-input" rows="2" placeholder="Ask anything about science, explore datasets or investigate a research question..." class="w-full resize-none bg-transparent border-0 p-0 text-body-lg text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"></textarea>
+              <button id="clear-query-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Clear research question" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-title-lg">close</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-dark-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" title="Attach dataset or paper (preview placeholder)" aria-label="Attach dataset or paper (preview placeholder)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">attach_file</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Attach dataset</span>
+                </button>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">Connected: NASA · NOAA · PubMed · ESA</span>
+              </div>
+              <a id="explore-submit-btn" href="../universal-research/UniversalResearchWorkspace.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[40px] rounded bg-dark-primary text-dark-on-primary font-label font-medium transition-colors duration-state-change hover:bg-dark-primary-container hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">explore</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore</span>
+              </a>
+            </div>
+          </form>
+        </section>
+
+        <!-- Suggested Research Questions Across 4 Domains -->
+        <section aria-labelledby="suggested-heading" class="flex flex-col gap-gutter-lg">
+          <div class="flex items-baseline justify-between gap-gutter-md">
+            <h2 id="suggested-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Suggested research questions</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Select any question to load it into the research bar</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+            <!-- Domain 1: Climate and Earth -->
+            <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-dark-primary text-title-lg" aria-hidden="true">thermostat</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Climate and Earth</h3>
+              </div>
+              <div class="flex flex-col gap-gutter-sm">
+                <button type="button" data-prompt="How has global temperature changed?" class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">How has global temperature changed?</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Explore rainfall patterns in Pune." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Explore rainfall patterns in Pune.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Compare environmental changes across locations." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Compare environmental changes across locations.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Domain 2: Space and Astronomy -->
+            <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-dark-secondary text-title-lg" aria-hidden="true">public</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Space and Astronomy</h3>
+              </div>
+              <div class="flex flex-col gap-gutter-sm">
+                <button type="button" data-prompt="Explore Mars." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-secondary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Explore Mars.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-secondary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Discover exoplanets." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-secondary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Discover exoplanets.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-secondary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Investigate asteroid close approaches." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-secondary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Investigate asteroid close approaches.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-secondary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Domain 3: Biology and Biotechnology -->
+            <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-dark-primary text-title-lg" aria-hidden="true">biotech</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Biology and Biotechnology</h3>
+              </div>
+              <div class="flex flex-col gap-gutter-sm">
+                <button type="button" data-prompt="How does CRISPR gene editing work?" class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">How does CRISPR gene editing work?</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Explore cellular processes." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Explore cellular processes.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="How do living organisms function?" class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-primary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">How do living organisms function?</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-primary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Domain 4: Physics and Engineering -->
+            <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-dark-tertiary text-title-lg" aria-hidden="true">bolt</span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Physics and Engineering</h3>
+              </div>
+              <div class="flex flex-col gap-gutter-sm">
+                <button type="button" data-prompt="How does nuclear fusion work?" class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-tertiary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">How does nuclear fusion work?</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-tertiary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Explore gravitational waves." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-tertiary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Explore gravitational waves.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-tertiary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+                <button type="button" data-prompt="Understand semiconductor technology." class="prompt-chip text-left rounded bg-dark-surface-container border border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:border-dark-tertiary hover:bg-dark-surface-container-high transition-colors duration-state-change">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Understand semiconductor technology.</span>
+                  <span class="material-symbols-outlined text-title-md text-dark-tertiary shrink-0" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Discover Something New -->
+        <section aria-labelledby="discover-heading" class="flex flex-col gap-gutter-lg pb-gutter-xl">
+          <div class="flex items-baseline justify-between gap-gutter-md">
+            <h2 id="discover-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Discover Something New</h2>
+            <a href="../universal-research/UniversalResearchWorkspace.html" class="inline-flex items-center gap-gutter-xs text-dark-primary font-label hover:underline">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Open Universal Research</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Discovery Card 1 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-hidden flex flex-col">
+              <img src="images/image_1.png" alt="Global ocean surface temperature currents visualization" class="w-full h-44 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
+                <header class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">NOAA · Ocean &amp; Climate</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">Thermohaline Circulation Shifts</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Track how Atlantic meridional overturning currents redistribute heat across hemispheres using buoy telemetry.</p>
+              </div>
+            </article>
+
+            <!-- Discovery Card 2 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-hidden flex flex-col">
+              <img src="images/image_2.png" alt="Infrared deep space nebula observation" class="w-full h-44 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
+                <header class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-secondary">ESA / NASA · Infrared Astronomy</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface truncate">Protoplanetary Dust Disks</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Explore spectroscopic measurements of water vapor and silicate grains inside newly forming star systems.</p>
+              </div>
+            </article>
+
+            <!-- Discovery Card 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-hidden flex flex-col">
+              <img src="images/image_3.png" alt="Molecular illustration of DNA double helix and Cas9 complex" class="w-full h-44 object-cover">
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm flex-1">
+                <header class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary">NCBI · Molecular Biology</span>
+                  <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-dark-on-surface">CRISPR-Cas9 Target Precision</h3>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">Understand how guide RNA locates specific 20-nucleotide sequences to enable programmable genome editing.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Sidebar Collapse
+    const sidebar = document.getElementById('sidebar');
+    const collapseBtn = document.getElementById('collapse-sidebar-btn');
+    const collapseIcon = document.getElementById('collapse-icon');
+    collapseBtn.addEventListener('click', () => {
+      const collapsed = sidebar.getAttribute('data-collapsed') === 'true';
+      sidebar.setAttribute('data-collapsed', collapsed ? 'false' : 'true');
+      collapseIcon.textContent = collapsed ? 'chevron_left' : 'chevron_right';
+      collapseBtn.setAttribute('aria-label', collapsed ? 'Collapse sidebar' : 'Expand sidebar');
+    });
+
+    // Suggested Research Prompts & Search Input
+    const queryInput = document.getElementById('research-query-input');
+    const clearBtn = document.getElementById('clear-query-btn');
+    const form = document.getElementById('home-search-form');
+
+    document.querySelectorAll('.prompt-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        queryInput.value = btn.getAttribute('data-prompt') || '';
+        queryInput.focus();
+      });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      queryInput.value = '';
+      queryInput.focus();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      queryInput.focus();
+    });
+
+    // Opening Particle Sequence (2.8s cinematic, skip button, respects prefers-reduced-motion)
+    const introEl = document.getElementById('scivision-intro');
+    const introBrand = document.getElementById('intro-brand');
+    const skipIntroBtn = document.getElementById('skip-intro-btn');
+    const replayIntroBtn = document.getElementById('replay-intro-btn');
+    const canvas = document.getElementById('intro-particles');
+    const ctx = canvas.getContext('2d');
+    let animFrame = null;
+    let introTimer = null;
+
+    function closeIntro() {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      if (introTimer) clearTimeout(introTimer);
+      introEl.style.opacity = '0';
+      setTimeout(() => {
+        introEl.hidden = true;
+        introEl.style.opacity = '1';
+        introBrand.style.opacity = '0';
+      }, 280);
+    }
+
+    function playIntro() {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      introEl.hidden = false;
+      introEl.style.opacity = '1';
+      if (reducedMotion) {
+        introBrand.style.opacity = '1';
+        introTimer = setTimeout(closeIntro, 1400);
+        return;
+      }
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const nodes = Array.from({ length: 36 }, (_, i) => {
+        const angle = (i / 36) * Math.PI * 2;
+        const radius = 90 + (i % 4) * 55;
+        return {
+          x: cx + Math.cos(angle) * (radius + 140),
+          y: cy + Math.sin(angle) * (radius + 140),
+          tx: cx + Math.cos(angle) * radius,
+          ty: cy + Math.sin(angle) * radius,
+          r: (i % 3) + 1.5
+        };
+      });
+
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min((now - start) / 2800, 1);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const ease = 1 - Math.pow(1 - Math.min(t * 1.4, 1), 3);
+        nodes.forEach((n, idx) => {
+          const x = n.x + (n.tx - n.x) * ease;
+          const y = n.y + (n.ty - n.y) * ease;
+          n.cx = x;
+          n.cy = y;
+          ctx.beginPath();
+          ctx.arc(x, y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = idx % 2 === 0 ? 'rgba(108, 211, 247, 0.75)' : 'rgba(173, 198, 255, 0.65)';
+          ctx.fill();
+        });
+
+        ctx.lineWidth = 0.75;
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const dx = nodes[i].cx - nodes[j].cx;
+            const dy = nodes[i].cy - nodes[j].cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.strokeStyle = `rgba(108, 211, 247, ${(1 - dist / 130) * 0.25})`;
+              ctx.beginPath();
+              ctx.moveTo(nodes[i].cx, nodes[i].cy);
+              ctx.lineTo(nodes[j].cx, nodes[j].cy);
+              ctx.stroke();
+            }
+          }
+        }
+
+        if (t > 0.25) {
+          introBrand.style.opacity = '1';
+        }
+        if (t < 1) {
+          animFrame = requestAnimationFrame(tick);
+        } else {
+          closeIntro();
+        }
+      }
+      animFrame = requestAnimationFrame(tick);
+    }
+
+    skipIntroBtn.addEventListener('click', closeIntro);
+    replayIntroBtn.addEventListener('click', playIntro);
+  </script>
+
+
+</body></html>

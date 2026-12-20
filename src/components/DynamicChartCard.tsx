@@ -1,0 +1,296 @@
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Scatter,
+  ScatterChart,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { Bookmark, BookmarkCheck, Download } from 'lucide-react';
+import type { DynamicChartSpec } from '../types/scivision';
+import { exportRowsToCsv } from '../services/api';
+
+interface DynamicChartCardProps {
+  chart: DynamicChartSpec;
+  height?: number;
+  isSaved?: boolean;
+  onSave?: (chart: DynamicChartSpec) => void;
+}
+
+const TOOLTIP_STYLE = {
+  backgroundColor: '#04070D',
+  border: '1px solid #1E293B',
+  borderRadius: '8px',
+  color: '#F1F5F9',
+  fontSize: '12px',
+  fontFamily: 'Source Code Pro, monospace',
+};
+
+export function DynamicChartCard({
+  chart,
+  height = 290,
+  isSaved = false,
+  onSave,
+}: DynamicChartCardProps) {
+  const hasData = Array.isArray(chart.data) && chart.data.length > 0;
+
+  const handleExport = () => {
+    if (!hasData) return;
+    const keySet = new Set<string>();
+    for (const row of chart.data) {
+      for (const k of Object.keys(row)) keySet.add(k);
+    }
+    const cols = Array.from(keySet).map((k) => ({ key: k, label: k }));
+    exportRowsToCsv(chart.id, cols, chart.data);
+  };
+
+  return (
+    <section className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h3 className="font-title text-[16px] font-semibold text-dark-on-surface">
+            {chart.title}
+          </h3>
+          <p className="max-w-[68ch] font-body text-[12px] leading-relaxed text-dark-on-surface-variant">
+            {chart.description}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {hasData && (
+            <button
+              type="button"
+              onClick={handleExport}
+              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-dark-outline-variant bg-dark-surface-container px-2.5 py-1.5 font-label text-[11px] text-dark-on-surface-variant transition-colors hover:border-dark-primary hover:text-dark-on-surface"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>CSV</span>
+            </button>
+          )}
+          {onSave && hasData && (
+            <button
+              type="button"
+              onClick={() => onSave(chart)}
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2.5 py-1.5 font-label text-[11px] transition-colors ${
+                isSaved
+                  ? 'border-dark-primary/50 bg-dark-primary-container/25 text-dark-primary'
+                  : 'border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface'
+              }`}
+            >
+              {isSaved ? (
+                <BookmarkCheck className="h-3.5 w-3.5" />
+              ) : (
+                <Bookmark className="h-3.5 w-3.5" />
+              )}
+              <span>{isSaved ? 'Saved' : 'Save'}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {!hasData ? (
+        <div className="flex h-44 items-center justify-center rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest p-4 text-center">
+          <p className="font-body text-[13px] text-dark-on-surface-variant">
+            No verified numeric observations were returned for this visualisation.
+          </p>
+        </div>
+      ) : (
+        <div
+          className="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest p-3"
+          style={{ height }}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            {chart.kind === 'line' ? (
+              <LineChart data={chart.data} margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                <XAxis
+                  dataKey={chart.xKey}
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                    position: 'insideBottom',
+                    offset: -12,
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <YAxis
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.yLabel}${chart.yUnit ? ` (${chart.yUnit})` : ''}`,
+                    angle: -90,
+                    position: 'insideLeft',
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                {chart.series.map((s) => (
+                  <Line
+                    key={s.key}
+                    type="monotone"
+                    dataKey={s.key}
+                    name={s.label}
+                    stroke={s.color}
+                    strokeWidth={2}
+                    dot={{ r: 2.5 }}
+                    activeDot={{ r: 5 }}
+                    connectNulls
+                  />
+                ))}
+              </LineChart>
+            ) : chart.kind === 'area' ? (
+              <AreaChart data={chart.data} margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                <XAxis
+                  dataKey={chart.xKey}
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                    position: 'insideBottom',
+                    offset: -12,
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <YAxis
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.yLabel}${chart.yUnit ? ` (${chart.yUnit})` : ''}`,
+                    angle: -90,
+                    position: 'insideLeft',
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                {chart.series.map((s) => (
+                  <Area
+                    key={s.key}
+                    type="monotone"
+                    dataKey={s.key}
+                    name={s.label}
+                    stroke={s.color}
+                    fill={s.color}
+                    fillOpacity={0.14}
+                    strokeWidth={2}
+                    connectNulls
+                  />
+                ))}
+              </AreaChart>
+            ) : chart.kind === 'scatter' ? (
+              <ScatterChart margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                <XAxis
+                  type="number"
+                  dataKey={chart.xKey}
+                  name={chart.xLabel}
+                  unit={chart.xUnit ? ` ${chart.xUnit}` : ''}
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                    position: 'insideBottom',
+                    offset: -12,
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <YAxis
+                  type="number"
+                  dataKey={chart.yKey || chart.series[0]?.key}
+                  name={chart.yLabel}
+                  unit={chart.yUnit ? ` ${chart.yUnit}` : ''}
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.yLabel}${chart.yUnit ? ` (${chart.yUnit})` : ''}`,
+                    angle: -90,
+                    position: 'insideLeft',
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <Tooltip
+                  cursor={{ strokeDasharray: '3 3', stroke: '#475569' }}
+                  contentStyle={TOOLTIP_STYLE}
+                  formatter={(value: unknown, name: unknown) => [String(value), String(name)]}
+                  labelFormatter={(_label, payload) => {
+                    const row = payload?.[0]?.payload as Record<string, unknown> | undefined;
+                    return row && typeof row.name === 'string' ? row.name : '';
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                <Scatter
+                  name={chart.series[0]?.label || chart.yLabel}
+                  data={chart.data}
+                  fill={chart.series[0]?.color || '#22D3EE'}
+                  fillOpacity={0.82}
+                />
+              </ScatterChart>
+            ) : (
+              <BarChart data={chart.data} margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
+                <XAxis
+                  dataKey={chart.xKey}
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  label={{
+                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                    position: 'insideBottom',
+                    offset: -12,
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <YAxis
+                  stroke="#64748B"
+                  tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
+                  allowDecimals={chart.yUnit !== 'count'}
+                  label={{
+                    value: `${chart.yLabel}${chart.yUnit ? ` (${chart.yUnit})` : ''}`,
+                    angle: -90,
+                    position: 'insideLeft',
+                    fill: '#94A3B8',
+                    fontSize: 11,
+                  }}
+                />
+                <Tooltip contentStyle={TOOLTIP_STYLE} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                {chart.series.map((s) => (
+                  <Bar
+                    key={s.key}
+                    dataKey={s.key}
+                    name={s.label}
+                    fill={s.color}
+                    radius={[4, 4, 0, 0]}
+                  />
+                ))}
+              </BarChart>
+            )}
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-dark-on-surface-variant">
+        <span className="font-mono">Source: {chart.source}</span>
+        <span className="font-mono tabular-nums">
+          {hasData ? `${chart.data.length} observations` : 'No points'}
+        </span>
+      </div>
+    </section>
+  );
+}
