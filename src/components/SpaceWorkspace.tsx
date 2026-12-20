@@ -38,6 +38,7 @@ export function SpaceWorkspace({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -46,14 +47,24 @@ export function SpaceWorkspace({
     return () => window.clearTimeout(timer);
   }, [searchTerm]);
 
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
   const loadExoplanets = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     const requestId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     try {
       const res = await fetchExoplanetCatalog(
         { limit: 120, method, search: debouncedSearch },
-        externalFastApiUrl
+        externalFastApiUrl,
+        controller.signal
       );
       if (requestId !== requestIdRef.current) return;
       setExoplanets(res.exoplanets);
@@ -69,7 +80,12 @@ export function SpaceWorkspace({
         setError(res.status.message || 'NASA Exoplanet Archive failed.');
       }
     } catch (err) {
-      if (requestId !== requestIdRef.current) return;
+      if (
+        requestId !== requestIdRef.current ||
+        (err instanceof DOMException && err.name === 'AbortError')
+      ) {
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Unable to reach NASA Exoplanet Archive.');
       setExoplanets([]);
     } finally {
@@ -252,8 +268,8 @@ export function SpaceWorkspace({
           </div>
 
           {selectedPlanet && (
-            <section className="grid grid-cols-1 items-center gap-6 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5 lg:grid-cols-12">
-              <div className="flex items-center justify-center rounded-lg border border-dark-outline-variant bg-[#050912] p-4 lg:col-span-5">
+            <section className="grid grid-cols-1 items-center gap-6 border-y border-dark-outline-variant py-6 lg:grid-cols-12">
+              <div className="sci-reticle-bg flex items-center justify-center rounded-lg border border-dark-outline-variant bg-[#050912] p-4 lg:col-span-5">
                 <svg
                   viewBox="0 0 280 180"
                   className="h-44 w-full max-w-[300px]"
@@ -274,7 +290,7 @@ export function SpaceWorkspace({
                     rx="115"
                     ry="56"
                     fill="none"
-                    stroke="rgba(148,163,184,0.18)"
+                    stroke="rgba(148,163,184,0.22)"
                     strokeDasharray="3 4"
                   />
                   {/* Derived relative orbit ring from log10(orbitalPeriodDays) */}
@@ -293,7 +309,7 @@ export function SpaceWorkspace({
                           fill="none"
                           stroke="#22d3ee"
                           strokeWidth="1.5"
-                          strokeOpacity="0.8"
+                          strokeOpacity="0.85"
                         />
                         <circle cx="140" cy="90" r="24" fill="url(#starGlow)" />
                         <circle cx="140" cy="90" r="10" fill={starColor(selectedPlanet.stellarTempK)} />
@@ -315,43 +331,43 @@ export function SpaceWorkspace({
                   </text>
                 </svg>
               </div>
-              <div className="flex flex-col gap-3 lg:col-span-7">
+              <div className="flex flex-col gap-4 lg:col-span-7">
                 <div>
-                  <span className="font-mono text-[10px] text-dark-primary">
-                    Selected Exoplanet · Data-Driven Schematic (Click any table row)
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-dark-primary">
+                    Selected Exoplanet · Data-Driven Schematic
                   </span>
-                  <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                  <h2 className="mt-0.5 font-headline text-[26px] font-semibold text-dark-on-surface">
                     {selectedPlanet.name}
                   </h2>
                 </div>
-                <dl className="grid grid-cols-2 gap-3 font-mono text-[12px] tabular-nums sm:grid-cols-4">
-                  <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                    <dt className="text-[10px] text-dark-on-surface-variant">Radius</dt>
-                    <dd className="text-dark-on-surface">
-                      {selectedPlanet.radiusEarth ?? '—'} R⊕
+                <dl className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant font-mono text-[12px] tabular-nums sm:grid-cols-4">
+                  <div className="bg-dark-surface-container p-3">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-dark-on-surface-variant">Radius</dt>
+                    <dd className="mt-0.5 text-[15px] font-semibold text-dark-on-surface">
+                      {selectedPlanet.radiusEarth ?? '—'} <span className="text-[11px] font-normal text-dark-primary">R⊕</span>
                     </dd>
                   </div>
-                  <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                    <dt className="text-[10px] text-dark-on-surface-variant">Orbital Period</dt>
-                    <dd className="text-dark-on-surface">
-                      {selectedPlanet.orbitalPeriodDays ?? '—'} d
+                  <div className="bg-dark-surface-container p-3">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-dark-on-surface-variant">Period</dt>
+                    <dd className="mt-0.5 text-[15px] font-semibold text-dark-on-surface">
+                      {selectedPlanet.orbitalPeriodDays ?? '—'} <span className="text-[11px] font-normal text-dark-secondary">d</span>
                     </dd>
                   </div>
-                  <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                    <dt className="text-[10px] text-dark-on-surface-variant">Eq. Temp</dt>
-                    <dd className="text-dark-on-surface">
-                      {selectedPlanet.equilibriumTempK ?? '—'} K
+                  <div className="bg-dark-surface-container p-3">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-dark-on-surface-variant">Eq. Temp</dt>
+                    <dd className="mt-0.5 text-[15px] font-semibold text-dark-on-surface">
+                      {selectedPlanet.equilibriumTempK ?? '—'} <span className="text-[11px] font-normal text-amber-400">K</span>
                     </dd>
                   </div>
-                  <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                    <dt className="text-[10px] text-dark-on-surface-variant">Host Star Teff</dt>
-                    <dd className="text-dark-on-surface">
-                      {selectedPlanet.stellarTempK ?? '—'} K
+                  <div className="bg-dark-surface-container p-3">
+                    <dt className="text-[9.5px] uppercase tracking-wider text-dark-on-surface-variant">Host Teff</dt>
+                    <dd className="mt-0.5 text-[15px] font-semibold text-dark-on-surface">
+                      {selectedPlanet.stellarTempK ?? '—'} <span className="text-[11px] font-normal text-dark-tertiary">K</span>
                     </dd>
                   </div>
                 </dl>
-                <p className="font-body text-[11px] text-dark-on-surface-variant">
-                  Orbit ring radius uses log₁₀(orbital period) and star tint maps host effective temperature (Teff). Discovery method: {selectedPlanet.discoveryMethod} ({selectedPlanet.discoveryYear ?? 'year n/a'}).
+                <p className="font-body text-[12px] leading-relaxed text-dark-on-surface-variant">
+                  Orbit ring radius uses log₁₀(orbital period) and star tint maps host effective temperature (Teff). Discovery method: {selectedPlanet.discoveryMethod} ({selectedPlanet.discoveryYear ?? 'year n/a'}). Click any row in the catalogue below to inspect.
                 </p>
               </div>
             </section>

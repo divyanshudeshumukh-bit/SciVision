@@ -93,6 +93,44 @@ describe('routeDisciplineHeuristic', () => {
     assert.equal(inter.primaryDiscipline, 'Interdisciplinary Science');
     assert.equal(inter.useCrossref, true);
   });
+
+  it('prevents physics temperature terms from routing to Open-Meteo climate archive', () => {
+    const r = routeDisciplineHeuristic(
+      'High-temperature superconductivity mechanisms in cuprates'
+    );
+    assert.equal(r.primaryDiscipline, 'Physics & Engineering');
+    assert.equal(r.useOpenMeteo, false);
+    assert.equal(r.useArxiv, true);
+  });
+
+  it('routes halide perovskite solar cells to Materials Science, not Biology or PubChem', () => {
+    const r = routeDisciplineHeuristic(
+      'Bandgap engineering of halide perovskite solar cells'
+    );
+    assert.equal(r.primaryDiscipline, 'Materials Science');
+    assert.equal(r.usePubMed, false);
+    assert.equal(r.useEuropePmc, false);
+    assert.equal(r.usePubChem, false);
+    assert.equal(r.useOpenMeteo, false);
+    assert.equal(r.useArxiv, true);
+  });
+
+  it('classifies Neuroscience and Microbiology & Immunology accurately', () => {
+    const neuro = routeDisciplineHeuristic(
+      'Synaptic plasticity and hippocampal replay in episodic memory consolidation'
+    );
+    assert.equal(neuro.primaryDiscipline, 'Neuroscience');
+    assert.equal(neuro.usePubMed, true);
+    assert.equal(neuro.useEuropePmc, true);
+
+    const micro = routeDisciplineHeuristic(
+      'Antimicrobial resistance efflux pump mechanisms in Pseudomonas aeruginosa'
+    );
+    assert.equal(micro.primaryDiscipline, 'Microbiology & Immunology');
+    assert.equal(micro.usePubMed, true);
+    assert.equal(micro.useEuropePmc, true);
+    assert.equal(micro.useUniProt, true);
+  });
 });
 
 describe('auditAndCorrectRouting', () => {
@@ -135,6 +173,26 @@ describe('auditAndCorrectRouting', () => {
       },
     });
     assert.equal(corrected.nasaExoplanets, true);
+  });
+
+  it('disables Open-Meteo for Physics/Materials inquiries lacking explicit climate terms', () => {
+    const { corrected, corrections } = auditAndCorrectRouting({
+      query: 'High-temperature superconductivity phase diagram in cuprates',
+      primaryDiscipline: 'Physics & Engineering',
+      requested: {
+        openalex: true,
+        pubmed: false,
+        europePmc: false,
+        crossref: true,
+        arxiv: true,
+        nasaExoplanets: false,
+        openMeteo: true,
+        pubchem: false,
+        uniprot: false,
+      },
+    });
+    assert.equal(corrected.openMeteo, false);
+    assert.ok(corrections.some((c) => c.id === 'route-phys-meteo-fix'));
   });
 });
 

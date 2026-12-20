@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BookmarkCheck,
   Check,
@@ -112,46 +112,46 @@ export function HistoryView({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-12 text-center font-body text-[14px] text-dark-on-surface-variant">
+        <div className="border-y border-dark-outline-variant py-12 text-center font-body text-[14px] text-dark-on-surface-variant">
           {history.length === 0
             ? 'No research sessions recorded yet. Run an inquiry in Universal Research to populate history.'
             : 'No sessions match your search query.'}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col divide-y divide-dark-outline-variant border-y border-dark-outline-variant">
           {filtered.map((item) => {
             const isSaved = savedResultIds.includes(item.id);
             return (
               <div
                 key={item.id}
-                className="flex flex-col gap-2 rounded-xl border border-dark-outline-variant bg-dark-surface-container p-5 transition-colors hover:border-dark-primary"
+                className="flex flex-col gap-2 py-5 px-2 transition-colors hover:bg-dark-surface-container-low/60"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono text-dark-secondary">
                     {item.primaryDiscipline} · {item.papers.length} papers ·{' '}
                     {item.charts.length} charts · {item.status ?? item.overallStatus}
                   </span>
-                  <span className="font-mono text-dark-on-surface-variant">
+                  <span className="font-mono tabular-nums text-dark-on-surface-variant">
                     {new Date(item.createdAt).toLocaleString()}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onOpenItem(item)}
-                  className="text-left font-title text-[16px] font-semibold text-dark-on-surface hover:text-dark-primary"
+                  className="text-left font-headline text-[20px] font-semibold text-dark-on-surface hover:text-dark-primary"
                 >
                   {item.query}
                 </button>
-                <p className="line-clamp-2 font-body text-[13px] text-dark-on-surface-variant">
+                <p className="line-clamp-2 max-w-4xl font-body text-[13px] text-dark-on-surface-variant">
                   {item.overview}
                 </p>
-                <div className="flex flex-wrap items-center gap-4 pt-2">
+                <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button
                     type="button"
                     onClick={() => onOpenItem(item)}
                     className="font-label text-[12px] font-medium text-dark-primary hover:underline"
                   >
-                    Open session
+                    Open dossier
                   </button>
                   <button
                     type="button"
@@ -205,6 +205,13 @@ export function SavedView({
 }: SavedViewProps) {
   const [tab, setTab] = useState<'results' | 'references' | 'datasets' | 'charts'>('results');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const savedResults = history.filter((h) => savedResultIds.includes(h.id));
 
@@ -212,7 +219,8 @@ export function SavedView({
     try {
       await navigator.clipboard.writeText(formatPaperApa(paper));
       setCopiedId(paper.id);
-      setTimeout(() => setCopiedId(null), 1800);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedId(null), 1800);
     } catch {
       // ignore
     }
@@ -230,7 +238,7 @@ export function SavedView({
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-1">
+        <div className="flex flex-wrap items-center gap-1 border-b border-dark-outline-variant">
           {(
             [
               { id: 'results', label: `Results (${savedResults.length})` },
@@ -243,10 +251,10 @@ export function SavedView({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`whitespace-nowrap rounded-md px-3 py-1.5 font-label text-[12px] font-medium transition-colors ${
+              className={`whitespace-nowrap border-b-2 px-3 py-2 font-label text-[12px] font-medium transition-colors ${
                 tab === t.id
-                  ? 'bg-dark-primary-container/35 text-dark-primary'
-                  : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                  ? 'border-dark-primary text-dark-primary'
+                  : 'border-transparent text-dark-on-surface-variant hover:text-dark-on-surface'
               }`}
             >
               {t.label}
@@ -259,11 +267,11 @@ export function SavedView({
         (savedResults.length === 0 ? (
           <EmptyState text="No saved research results yet. Open Universal Research and click Save Result." />
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant md:grid-cols-2">
             {savedResults.map((res) => (
               <div
                 key={res.id}
-                className="flex flex-col gap-2.5 rounded-xl border border-dark-outline-variant bg-dark-surface-container p-5"
+                className="flex flex-col gap-2.5 bg-dark-surface-container-low p-5"
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono text-dark-primary">
@@ -281,7 +289,7 @@ export function SavedView({
                 <button
                   type="button"
                   onClick={() => onOpenResult(res)}
-                  className="text-left font-title text-[16px] font-semibold text-dark-on-surface hover:text-dark-primary"
+                  className="text-left font-headline text-[19px] font-semibold text-dark-on-surface hover:text-dark-primary"
                 >
                   {res.query}
                 </button>
@@ -297,11 +305,11 @@ export function SavedView({
         (savedPapers.length === 0 ? (
           <EmptyState text="No saved references yet. Bookmark papers from Universal Research or Reference Research." />
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col divide-y divide-dark-outline-variant border-y border-dark-outline-variant">
             {savedPapers.map((paper) => (
               <div
                 key={paper.id}
-                className="flex flex-col gap-2 rounded-xl border border-dark-outline-variant bg-dark-surface-container p-5"
+                className="flex flex-col gap-2 py-5 px-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono text-dark-secondary">
@@ -359,11 +367,11 @@ export function SavedView({
         (savedDatasets.length === 0 ? (
           <EmptyState text="No saved datasets yet. Save a table from Climate Research, Space Research, or Universal Research." />
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant md:grid-cols-2">
             {savedDatasets.map((ds) => (
               <div
                 key={ds.id}
-                className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container p-5"
+                className="flex flex-col gap-3 bg-dark-surface-container-low p-5"
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono text-dark-secondary">{ds.source}</span>
@@ -378,13 +386,13 @@ export function SavedView({
                 <h3 className="font-title text-[16px] font-semibold text-dark-on-surface">
                   {ds.title}
                 </h3>
-                <span className="font-mono text-[12px] text-dark-on-surface-variant">
+                <span className="font-mono text-[12px] tabular-nums text-dark-on-surface-variant">
                   {ds.rows.length} rows · {ds.columns.length} columns
                 </span>
                 <button
                   type="button"
                   onClick={() => exportRowsToCsv(ds.id, ds.columns, ds.rows)}
-                  className="inline-flex w-fit items-center gap-1.5 rounded-md border border-dark-outline-variant bg-dark-surface-container-low px-3 py-1.5 font-label text-[12px] text-dark-primary hover:border-dark-primary"
+                  className="inline-flex w-fit items-center gap-1.5 border border-dark-outline-variant bg-dark-surface-container px-3 py-1.5 font-label text-[12px] text-dark-primary hover:border-dark-primary"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Export CSV</span>
@@ -424,7 +432,7 @@ export function SavedView({
 
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-12 text-center font-body text-[14px] text-dark-on-surface-variant">
+    <div className="border-y border-dark-outline-variant py-12 text-center font-body text-[14px] text-dark-on-surface-variant">
       {text}
     </div>
   );

@@ -1126,9 +1126,27 @@ export interface HeuristicRoute {
 export function routeDisciplineHeuristic(query: string): HeuristicRoute {
   const q = query.toLowerCase();
 
-  const isBio =
-    /\b(organism|extremophil|bacteri|microb|species|biodivers|evolut|cell|ecolog|ecosystem|marine|animal|plant|fung|enzym|protein|metabol|habitat|surviv|adapt|coral|reef)/i.test(
+  // Strip non-biological "cell" phrases and non-climate "temperature" qualifiers before matching
+  const bioText = q.replace(
+    /\b(solar|fuel|photovoltaic|battery|electrochemical|unit|memory|load|galvanic|voltaic)\s+cells?\b/gi,
+    ' '
+  );
+  const climateText = q.replace(
+    /\b(high|low|room|critical|curie|neel|transition|body|color|colour|effective|equilibrium|melting|boiling|sintering|annealing|debye|fermi|kelvin|core|stellar|surface|plasma)[- ]temperature\b/gi,
+    ' '
+  );
+
+  const isNeuro =
+    /\b(synap|hippocamp|neuron|neural|cortical|cortex|cerebral|brain|episodic memory|memory consolidation|neuroplast|neurotransmitt|axon|dendrit|alzheimer|parkinson|eeg|fmri|neuroscien)/i.test(
       q
+    );
+  const isMicro =
+    /\b(antimicrobial|antibiotic|efflux pump|pseudomonas|staphylococc|escherichia|e\.?\s*coli|salmonella|pathogen|biofilm|microbiolog|microbiome|virolog|immunolog|mrna vaccine|vaccine|bacteriophage|pathogenesis)/i.test(
+      q
+    );
+  const isBio =
+    /\b(organism|extremophil|bacteri|microb|species|biodivers|evolut|cells?|cellular|ecolog|ecosystem|marine|animal|plant|fung|enzym|protein|metabol|habitat|surviv|adapt|coral|reef|cyanobacteri|synthetic bio|bioengineer|photosynth|algae)/i.test(
+      bioText
     );
   const isGenetics =
     /\b(gene|dna|rna|crispr|cas9|genom|genetic|mutat|epigenet|molecular\s+(?:bio|genet|cell|med|evol|sequenc)|pcr|mrna|sequenc|chromosom|editing|biotech|alphafold)/i.test(
@@ -1139,11 +1157,19 @@ export function routeDisciplineHeuristic(query: string): HeuristicRoute {
       q
     );
   const isClimate =
-    /\b(climate|temperature|warming|co2|carbon dioxide|greenhouse|ocean heat|ocean temp|sea level|glacier|ice sheet|precipit|rainfall|drought|el nino|enso|albedo|radiative|methane emission)/i.test(
+    /\b(climate|temperature|warming|co2|carbon dioxide|greenhouse|ocean heat|ocean temp|sea level|glacier|ice sheet|precipit|rainfall|drought|el nino|enso|albedo|radiative|methane emission|weather|monsoon|cyclone|arctic|antarctic)/i.test(
+      climateText
+    );
+  const isMaterials =
+    /\b(perovskite|bandgap|solar cell|photovoltaic|composite|carbon fiber|alloy|ceramic|graphene|nanotub|nanomaterial|metamaterial|piezoelectr|polymer blend|semiconductor|materials science|crystal defect)/i.test(
+      q
+    );
+  const isEngineering =
+    /\b(finite element|stress analysis|wing spar|aerodynam|fluid dynamics|structural|turbomachin|beam deflection|fracture mechanic|fatigue life|control system|circuit|signal process|robotics|actuator|thermodynamic cycle)/i.test(
       q
     );
   const isPhysics =
-    /\b(superconduct|quantum|relativ|photon|laser|interfer|gravitational wave|ligo|plasma|fusion|thermodynam|entropy|particle|electron|fermion|boson|magnet|wave|optic|mechanic|semiconduct)/i.test(
+    /\b(superconduct|quantum|relativ|photon|laser|interfer|gravitational wave|ligo|plasma|fusion|thermodynam|entropy|particle|electron|fermion|boson|magnet|wave|optic|mechanic|semiconduct|cuprate)/i.test(
       q
     );
   const isChem =
@@ -1151,20 +1177,27 @@ export function routeDisciplineHeuristic(query: string): HeuristicRoute {
       q
     );
   const isEarth =
-    /\b(geolog|earthquake|seismic|tecton|volcan|mineral|rock|soil|sediment|mantle|crust|erosion|hydrolog|watershed|paleoclimat)/i.test(
+    /\b(geolog|earthquake|seismic|tecton|volcan|mineral|rock|soil|sediment|mantle|crust|erosion|hydrolog|watershed|paleoclimat|geophys)/i.test(
       q
     );
   const isMath =
-    /\b(fourier|eigenvalue|differential equation|theorem|topolog|probabilit|statistic|stochastic|bayesian|regression|algorithm|optimiz|manifold|matrix|signal process|chaos)/i.test(
+    /\b(fourier|eigenvalue|differential equation|theorem|topolog|probabilit|statistic|stochastic|bayesian|regression|algorithm|optimiz|manifold|matrix|spectral estimation|chaos)/i.test(
       q
     );
 
   const disciplines: string[] = [];
   if (isGenetics) disciplines.push('Genetics & Molecular Science');
-  if (isBio) disciplines.push('Biology & Biotechnology');
+  if (isNeuro) disciplines.push('Neuroscience');
+  if (isMicro) disciplines.push('Microbiology & Immunology');
+  if (isBio && !disciplines.includes('Microbiology & Immunology')) {
+    disciplines.push('Biology & Biotechnology');
+  } else if (isBio && /\b(extremophil|hydrothermal|biodivers|marine|ecosystem|cyanobacteri|synthetic bio)\b/i.test(q)) {
+    disciplines.push('Biology & Biotechnology');
+  }
   if (isClimate) disciplines.push('Climate & Environmental Science');
   if (isSpace) disciplines.push('Astronomy & Space Science');
-  if (isPhysics) disciplines.push('Physics & Engineering');
+  if (isMaterials) disciplines.push('Materials Science');
+  if (isPhysics || isEngineering) disciplines.push('Physics & Engineering');
   if (isChem) disciplines.push('Chemistry');
   if (isEarth) disciplines.push('Earth Science & Geology');
   if (isMath) disciplines.push('Mathematics & Statistics');
@@ -1176,28 +1209,41 @@ export function routeDisciplineHeuristic(query: string): HeuristicRoute {
   const primary = disciplines[0];
   const secondary = disciplines.slice(1);
 
+  const isLifeScience = isBio || isGenetics || isNeuro || isMicro;
   const useNasaExoplanets =
     isSpace &&
     /\b(exoplanet|kepler|trappist|k2-18|planet|atmospher|habitab|transit)/i.test(q);
   const useOpenMeteo =
     isClimate &&
     !isSpace &&
-    /\b(temperature|climate|warming|rain|precip|weather|ocean temp|anomaly)/i.test(q);
+    !isPhysics &&
+    !isMaterials &&
+    /\b(temperature|climate|warming|rain|precip|weather|ocean temp|anomaly|monsoon|drought)/i.test(
+      climateText
+    );
   const usePubMed =
-    isBio || isGenetics || isChem || isClimate || primary === 'Interdisciplinary Science';
-  const useEuropePmc = isBio || isGenetics;
-  const useCrossref = primary === 'Interdisciplinary Science' || isChem || isEarth;
+    isLifeScience || isChem || isClimate || primary === 'Interdisciplinary Science';
+  const useEuropePmc = isLifeScience;
+  const useCrossref =
+    primary === 'Interdisciplinary Science' || isChem || isEarth || isMaterials || isEngineering;
   const useArxiv =
-    isPhysics || isSpace || isMath || isEarth || primary === 'Interdisciplinary Science';
-  const usePubChem = isChem;
-  const useUniProt = isGenetics || /\b(protein|enzyme|cas9|hemoglobin|insulin)/i.test(q);
+    isPhysics ||
+    isEngineering ||
+    isMaterials ||
+    isSpace ||
+    isMath ||
+    isEarth ||
+    primary === 'Interdisciplinary Science';
+  const usePubChem = isChem && !isMaterials;
+  const useUniProt =
+    isGenetics || /\b(protein|enzyme|cas9|hemoglobin|insulin|efflux pump)\b/i.test(q);
 
   let imageKey: HeuristicRoute['imageKey'] = 'nexus';
-  if (isGenetics || (isBio && !isClimate)) imageKey = 'crisprHelix';
+  if (isGenetics || (isLifeScience && !isClimate)) imageKey = 'crisprHelix';
   else if (isSpace) imageKey = 'jwstNebula';
   else if (isClimate && /\b(ocean|marine|sea|current)/i.test(q)) imageKey = 'oceanCurrents';
   else if (isClimate || isEarth) imageKey = 'earthRadiation';
-  else if (isPhysics) imageKey = 'quantumOptics';
+  else if (isPhysics || isMaterials || isEngineering) imageKey = 'quantumOptics';
 
   const cleanedSearch = query
     .replace(

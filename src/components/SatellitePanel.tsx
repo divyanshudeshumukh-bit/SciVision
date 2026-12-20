@@ -40,7 +40,7 @@ export function SatellitePanel({ feed, loading, error, onRefresh }: SatellitePan
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5">
+    <section className="flex flex-col gap-4 border border-dark-outline-variant bg-dark-surface-container-low p-5">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-dark-outline-variant pb-4">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2 font-mono text-[11px] text-dark-tertiary">
@@ -121,7 +121,7 @@ export function SatellitePanel({ feed, loading, error, onRefresh }: SatellitePan
 
       {/* Main imagery + metadata split */}
       <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        <div className="flex flex-col overflow-hidden rounded-lg border border-dark-outline-variant bg-[#04070d] lg:col-span-8">
+        <div className="flex flex-col overflow-hidden border border-dark-outline-variant bg-[#04070d] lg:col-span-8">
           {activeProduct && activeProduct.available && !imgFailed ? (
             <img
               src={`${activeProduct.imageUrl}?t=${encodeURIComponent(activeProduct.lastModified || feed?.retrievedAt || '')}`}
@@ -185,7 +185,7 @@ export function SatellitePanel({ feed, loading, error, onRefresh }: SatellitePan
                 </div>
               </dl>
 
-              <div className="flex items-start gap-2 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-3 font-body text-[11px] leading-relaxed text-dark-on-surface-variant">
+              <div className="flex items-start gap-2 border-l-2 border-dark-tertiary/60 bg-dark-surface-container/60 px-3 py-2.5 font-body text-[11px] leading-relaxed text-dark-on-surface-variant">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-dark-tertiary" />
                 <span>{activeProduct.caveat}</span>
               </div>
@@ -207,8 +207,8 @@ export function SatellitePanel({ feed, loading, error, onRefresh }: SatellitePan
           )}
 
           {/* Honest Provider Access Summary */}
-          <div className="flex flex-col gap-2 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-3 font-body text-[11px]">
-            <div className="font-title text-[12px] font-semibold text-dark-on-surface">
+          <div className="flex flex-col gap-2 border-t border-dark-outline-variant pt-3 font-body text-[11px]">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-dark-on-surface">
               Indian Satellite & Global IR Access Status
             </div>
             <div className="flex flex-col gap-1.5 text-dark-on-surface-variant">

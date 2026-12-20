@@ -31,10 +31,23 @@ async function requestJson<T>(
   path: string,
   options: RequestInit & { timeoutMs?: number; externalBaseUrl?: string } = {}
 ): Promise<T> {
-  const { timeoutMs = 35000, externalBaseUrl, ...init } = options;
+  const { timeoutMs = 35000, externalBaseUrl, signal: externalSignal, ...init } = options;
   const base = resolveBaseUrl(externalBaseUrl);
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      throw new DOMException('Request superseded.', 'AbortError');
+    }
+    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   try {
     const res = await fetch(`${base}${path}`, {
@@ -62,32 +75,42 @@ async function requestJson<T>(
     return json as T;
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
-      throw new Error('Request timed out while waiting for scientific data providers.');
+      if (timedOut) {
+        throw new Error('Request timed out while waiting for scientific data providers.');
+      }
+      throw err;
     }
     throw err;
   } finally {
     clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
   }
 }
 
 export async function checkBackendHealth(
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<HealthResponse> {
   return requestJson<HealthResponse>('/api/health', {
     method: 'GET',
     timeoutMs: 8000,
     externalBaseUrl,
+    signal,
   });
 }
 
 export async function runUniversalResearch(
   query: string,
-  settings: AppSettings
+  settings: AppSettings,
+  signal?: AbortSignal
 ): Promise<ResearchResponse> {
   return requestJson<ResearchResponse>('/api/research', {
     method: 'POST',
     timeoutMs: 45000,
     externalBaseUrl: settings.externalFastApiUrl,
+    signal,
     body: JSON.stringify({
       query,
       providers: settings.providers,
@@ -97,7 +120,8 @@ export async function runUniversalResearch(
 
 export async function searchLiveReferences(
   query: string,
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<{
   query: string;
   papers: ScientificPaper[];
@@ -109,13 +133,15 @@ export async function searchLiveReferences(
       method: 'GET',
       timeoutMs: 25000,
       externalBaseUrl,
+      signal,
     }
   );
 }
 
 export async function fetchExoplanetCatalog(
   params: { limit?: number; method?: string; search?: string },
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<{ exoplanets: ExoplanetRecord[]; status: ProviderStatus }> {
   const sp = new URLSearchParams();
   if (params.limit) sp.set('limit', String(params.limit));
@@ -125,6 +151,7 @@ export async function fetchExoplanetCatalog(
     method: 'GET',
     timeoutMs: 20000,
     externalBaseUrl,
+    signal,
   });
 }
 
@@ -136,7 +163,8 @@ export async function fetchClimateSeries(
     endYear: number;
     granularity: 'annual' | 'monthly';
   },
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<{ points: ClimatePoint[]; status: ProviderStatus; elevation?: number }> {
   const sp = new URLSearchParams({
     lat: String(params.lat),
@@ -149,24 +177,28 @@ export async function fetchClimateSeries(
     method: 'GET',
     timeoutMs: 25000,
     externalBaseUrl,
+    signal,
   });
 }
 
 export async function searchClimateLocations(
   query: string,
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<{ results: GeoLocationResult[]; status: ProviderStatus }> {
   return requestJson(`/api/climate/geocode?q=${encodeURIComponent(query)}`, {
     method: 'GET',
     timeoutMs: 12000,
     externalBaseUrl,
+    signal,
   });
 }
 
 export async function fetchLiveWeather(
   lat: number,
   lon: number,
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<LiveWeatherResponse> {
   return requestJson(
     `/api/climate/live?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`,
@@ -174,37 +206,44 @@ export async function fetchLiveWeather(
       method: 'GET',
       timeoutMs: 15000,
       externalBaseUrl,
+      signal,
     }
   );
 }
 
 export async function fetchGlobalClimateGrid(
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<GlobalGridResponse> {
   return requestJson('/api/climate/global-grid', {
     method: 'GET',
     timeoutMs: 18000,
     externalBaseUrl,
+    signal,
   });
 }
 
 export async function fetchRadarMetadata(
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<RadarResponse> {
   return requestJson('/api/climate/radar', {
     method: 'GET',
     timeoutMs: 12000,
     externalBaseUrl,
+    signal,
   });
 }
 
 export async function fetchSatelliteFeed(
-  externalBaseUrl?: string
+  externalBaseUrl?: string,
+  signal?: AbortSignal
 ): Promise<SatelliteFeedResponse> {
   return requestJson('/api/climate/satellite', {
     method: 'GET',
     timeoutMs: 18000,
     externalBaseUrl,
+    signal,
   });
 }
 
@@ -250,5 +289,5 @@ export function exportRowsToCsv(
   a.href = url;
   a.download = filename.endsWith('.csv') ? filename : `${filename}.csv`;
   a.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

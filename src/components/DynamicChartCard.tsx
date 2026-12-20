@@ -53,10 +53,10 @@ export function DynamicChartCard({
   };
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5">
+    <section className="flex flex-col gap-3 border border-dark-outline-variant bg-dark-surface-container-low p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="font-title text-[16px] font-semibold text-dark-on-surface">
+          <h3 className="font-title text-[15px] font-semibold text-dark-on-surface">
             {chart.title}
           </h3>
           <p className="max-w-[68ch] font-body text-[12px] leading-relaxed text-dark-on-surface-variant">
@@ -68,7 +68,7 @@ export function DynamicChartCard({
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-dark-outline-variant bg-dark-surface-container px-2.5 py-1.5 font-label text-[11px] text-dark-on-surface-variant transition-colors hover:border-dark-primary hover:text-dark-on-surface"
+              className="inline-flex items-center gap-1 whitespace-nowrap border border-dark-outline-variant bg-dark-surface-container px-2.5 py-1 font-label text-[11px] text-dark-on-surface-variant transition-colors hover:border-dark-primary hover:text-dark-on-surface"
             >
               <Download className="h-3.5 w-3.5" />
               <span>CSV</span>
@@ -78,7 +78,7 @@ export function DynamicChartCard({
             <button
               type="button"
               onClick={() => onSave(chart)}
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2.5 py-1.5 font-label text-[11px] transition-colors ${
+              className={`inline-flex items-center gap-1 whitespace-nowrap border px-2.5 py-1 font-label text-[11px] transition-colors ${
                 isSaved
                   ? 'border-dark-primary/50 bg-dark-primary-container/25 text-dark-primary'
                   : 'border-dark-outline-variant bg-dark-surface-container text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface'
@@ -96,14 +96,14 @@ export function DynamicChartCard({
       </div>
 
       {!hasData ? (
-        <div className="flex h-44 items-center justify-center rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest p-4 text-center">
+        <div className="flex h-44 items-center justify-center border-y border-dark-outline-variant bg-dark-surface-container-lowest/60 p-4 text-center">
           <p className="font-body text-[13px] text-dark-on-surface-variant">
             No verified numeric observations were returned for this visualisation.
           </p>
         </div>
       ) : (
         <div
-          className="w-full rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest p-3"
+          className="w-full border-t border-dark-outline-variant bg-dark-surface-container-lowest/55 pt-3 pr-1"
           style={{ height }}
         >
           <ResponsiveContainer width="100%" height="100%">
@@ -285,7 +285,7 @@ export function DynamicChartCard({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-dark-on-surface-variant">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dark-outline-variant/60 pt-2.5 text-[11px] text-dark-on-surface-variant">
         <span className="font-mono">Source: {chart.source}</span>
         <span className="font-mono tabular-nums">
           {hasData ? `${chart.data.length} observations` : 'No points'}

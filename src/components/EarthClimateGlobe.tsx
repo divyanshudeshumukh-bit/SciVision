@@ -50,6 +50,10 @@ const DEFAULT_CAM_POS = new THREE.Vector3(0.4, 1.35, 4.95);
 // Reusable module-scope math helpers (zero GC inside render loop)
 const _vec3A = new THREE.Vector3();
 const _vec3B = new THREE.Vector3();
+const _vec3C = new THREE.Vector3();
+const _vec3D = new THREE.Vector3();
+const _vec3E = new THREE.Vector3();
+const _vec3Scale = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _up = new THREE.Vector3(0, 1, 0);
 const _mat4 = new THREE.Matrix4();
@@ -292,10 +296,11 @@ export function EarthClimateGlobe({
   } | null>(null);
 
   const allRadarFrames = radar ? [...radar.past, ...radar.nowcast] : [];
-  const currentRadarFrame =
+  const safeRadarIndex =
     allRadarFrames.length > 0
-      ? allRadarFrames[Math.min(radarFrameIndex, allRadarFrames.length - 1)]
-      : null;
+      ? Math.max(0, Math.min(radarFrameIndex, allRadarFrames.length - 1))
+      : 0;
+  const currentRadarFrame = allRadarFrames.length > 0 ? allRadarFrames[safeRadarIndex] : null;
 
   // Respect prefers-reduced-motion on initial autoRotate
   useEffect(() => {
@@ -769,20 +774,22 @@ export function EarthClimateGlobe({
         const [px, py, pz] = latLonToVector3(pt.lat, pt.lon, WIND_RADIUS);
         _vec3A.set(px, py, pz).normalize(); // surface normal
         // Local north tangent vector
-        _vec3B.set(0, 1, 0).sub(_vec3A.clone().multiplyScalar(_vec3A.y));
+        _vec3B.copy(_up).addScaledVector(_vec3A, -_vec3A.y);
         if (_vec3B.lengthSq() < 1e-4) _vec3B.set(1, 0, 0);
         _vec3B.normalize();
-        const east = new THREE.Vector3().crossVectors(_vec3B, _vec3A).normalize();
+        _vec3C.crossVectors(_vec3B, _vec3A).normalize(); // east
         // Meteorological wind bearing is "coming from", so downwind = bearing + 180
         const downwindRad = (((pt.windDirectionDeg + 180) % 360) * Math.PI) / 180;
-        const dir = _vec3B
-          .clone()
+        _vec3D
+          .copy(_vec3B)
           .multiplyScalar(Math.cos(downwindRad))
-          .addScaledVector(east, Math.sin(downwindRad))
+          .addScaledVector(_vec3C, Math.sin(downwindRad))
           .normalize();
-        _quat.setFromUnitVectors(_up, dir);
+        _quat.setFromUnitVectors(_up, _vec3D);
         const scaleLen = Math.max(0.65, Math.min(2.1, pt.windSpeedKmh / 22));
-        _mat4.compose(new THREE.Vector3(px, py, pz), _quat, new THREE.Vector3(1, scaleLen, 1));
+        _vec3E.set(px, py, pz);
+        _vec3Scale.set(1, scaleLen, 1);
+        _mat4.compose(_vec3E, _quat, _vec3Scale);
         s.windInstanced.setMatrixAt(idx, _mat4);
         const [r, g, b] = sampleValueColor('wind', pt.windSpeedKmh);
         _color.setRGB(r / 255, g / 255, b / 255);
@@ -853,9 +860,20 @@ export function EarthClimateGlobe({
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-dark-outline-variant bg-[#060911]/90 p-1">
           <button
             type="button"
-            onClick={() => setMode2D((v) => !v)}
+            onClick={() => {
+              if (webglError) {
+                setWebglError(null);
+                setMode2D(false);
+              } else {
+                setMode2D((v) => !v);
+              }
+            }}
             className="rounded-md px-2.5 py-1.5 font-mono text-[11px] text-dark-on-surface-variant transition-colors hover:bg-dark-surface-container hover:text-dark-on-surface"
-            title="Toggle between interactive 3D globe and 2D equirectangular map"
+            title={
+              webglError
+                ? 'Retry WebGL 3D globe rendering'
+                : 'Toggle between interactive 3D globe and 2D equirectangular map'
+            }
           >
             {mode2D || webglError ? '3D' : '2D'}
           </button>
@@ -927,7 +945,12 @@ export function EarthClimateGlobe({
           />
         </div>
       ) : (
-        <div ref={canvasMountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+        <div
+          ref={canvasMountRef}
+          role="application"
+          aria-label={`Interactive 3D Earth climate globe showing ${layerMeta.label}. Use the 2D toggle for an accessible flat projection or search locations above.`}
+          className="h-full w-full cursor-grab active:cursor-grabbing"
+        />
       )}
 
       {/* Subtle status overlay for radar loading/empty state */}
@@ -1007,13 +1030,13 @@ export function EarthClimateGlobe({
                   type="range"
                   min={0}
                   max={Math.max(0, allRadarFrames.length - 1)}
-                  value={Math.min(radarFrameIndex, Math.max(0, allRadarFrames.length - 1))}
+                  value={safeRadarIndex}
                   onChange={(e) => onChangeRadarFrameIndex(Number(e.target.value))}
                   className="sci-slider min-w-[160px] flex-1"
                   aria-label="Radar timeline frame"
                 />
                 <span className="font-mono text-[10px] tabular-nums text-dark-on-surface-variant">
-                  {radarFrameIndex + 1}/{allRadarFrames.length} ·{' '}
+                  {safeRadarIndex + 1}/{allRadarFrames.length} ·{' '}
                   {currentRadarFrame ? formatUtcShort(currentRadarFrame.isoTime) : '—'}
                 </span>
               </div>

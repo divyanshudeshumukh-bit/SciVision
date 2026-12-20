@@ -21,20 +21,31 @@ export default function App() {
   const [researchError, setResearchError] = useState<string | null>(null);
   const [backendHealthy, setBackendHealthy] = useState<boolean | null>(null);
   const researchRequestIdRef = useRef(0);
+  const researchAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     let active = true;
-    checkBackendHealth(store.settings.externalFastApiUrl)
+    const controller = new AbortController();
+    checkBackendHealth(store.settings.externalFastApiUrl, controller.signal)
       .then(() => {
         if (active) setBackendHealthy(true);
       })
-      .catch(() => {
-        if (active) setBackendHealthy(false);
+      .catch((err) => {
+        if (active && !(err instanceof DOMException && err.name === 'AbortError')) {
+          setBackendHealthy(false);
+        }
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, [store.settings.externalFastApiUrl]);
+
+  useEffect(() => {
+    return () => {
+      researchAbortRef.current?.abort();
+    };
+  }, []);
 
   const { navigate: storeNavigate, recordResearchResult, settings: storeSettings } = store;
 
@@ -42,17 +53,25 @@ export default function App() {
     async (query: string) => {
       const cleaned = query.trim();
       if (!cleaned) return;
+      researchAbortRef.current?.abort();
+      const controller = new AbortController();
+      researchAbortRef.current = controller;
       const requestId = ++researchRequestIdRef.current;
       storeNavigate('research');
       setResearchLoading(true);
       setResearchError(null);
       try {
-        const result = await runUniversalResearch(cleaned, storeSettings);
+        const result = await runUniversalResearch(cleaned, storeSettings, controller.signal);
         if (requestId !== researchRequestIdRef.current) return;
         recordResearchResult(result);
         setBackendHealthy(true);
       } catch (err) {
-        if (requestId !== researchRequestIdRef.current) return;
+        if (
+          requestId !== researchRequestIdRef.current ||
+          (err instanceof DOMException && err.name === 'AbortError')
+        ) {
+          return;
+        }
         setResearchError(
           err instanceof Error
             ? err.message
@@ -95,7 +114,7 @@ export default function App() {
     a.href = url;
     a.download = `scivision-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   return (

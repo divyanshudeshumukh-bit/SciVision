@@ -90,7 +90,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 });
 
 const ResearchBodySchema = z.object({
-  query: z.string().min(3).max(600),
+  query: z.string().trim().min(3).max(600),
   providers: z
     .object({
       openalex: z.boolean().optional(),

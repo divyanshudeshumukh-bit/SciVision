@@ -88,11 +88,13 @@ export function ClimateWorkspace({
   const [activeLayer, setActiveLayer] = useState<ClimateLayerId>('temperature');
   const [globalGrid, setGlobalGrid] = useState<GlobalGridSample[]>([]);
   const [globalGridValidTime, setGlobalGridValidTime] = useState<string | null>(null);
+  const [globalGridError, setGlobalGridError] = useState<string | null>(null);
   const [radar, setRadar] = useState<RadarMetadata | null>(null);
+  const [radarError, setRadarError] = useState<string | null>(null);
   const [radarFrameIndex, setRadarFrameIndex] = useState(0);
   const [radarPlaying, setRadarPlaying] = useState(false);
 
-  // Live weather state for selected location
+  // Live weather state for selected location (scoped by coordsKey to avoid cross-location mismatch)
   const [liveCurrent, setLiveCurrent] = useState<LiveWeatherSnapshot | null>(null);
   const [liveHourly, setLiveHourly] = useState<HourlyWeatherPoint[]>([]);
   const [liveStatus, setLiveStatus] = useState<ProviderStatus | null>(null);
@@ -124,23 +126,54 @@ export function ClimateWorkspace({
   const satReqRef = useRef(0);
   const gridReqRef = useRef(0);
   const radarReqRef = useRef(0);
+  const liveCoordsKeyRef = useRef('');
+  const eraQueryKeyRef = useRef('');
+  const searchAbortRef = useRef<AbortController | null>(null);
+  const liveAbortRef = useRef<AbortController | null>(null);
+  const eraAbortRef = useRef<AbortController | null>(null);
 
-  // Global location geocoding (debounced 320ms)
+  useEffect(() => {
+    return () => {
+      searchAbortRef.current?.abort();
+      liveAbortRef.current?.abort();
+      eraAbortRef.current?.abort();
+    };
+  }, []);
+
+  // Synchronize 3D Earth layer selection with the hourly forecast chart tab
+  const handleChangeLayer = useCallback((nextLayer: ClimateLayerId) => {
+    setActiveLayer(nextLayer);
+    if (nextLayer === 'temperature' || nextLayer === 'humidity') {
+      setHourlyTab('temp');
+    } else if (nextLayer === 'wind') {
+      setHourlyTab('wind');
+    } else if (nextLayer === 'cloud' || nextLayer === 'precipitation' || nextLayer === 'radar') {
+      setHourlyTab('precip');
+    }
+  }, []);
+
+  // Global location geocoding (debounced 320ms with cancellation)
   useEffect(() => {
     const q = searchText.trim();
     if (q.length < 2) {
+      searchAbortRef.current?.abort();
       setSearchResults([]);
       setSearching(false);
       return;
     }
     const timer = window.setTimeout(async () => {
+      searchAbortRef.current?.abort();
+      const controller = new AbortController();
+      searchAbortRef.current = controller;
       const id = ++searchReqRef.current;
       setSearching(true);
       try {
-        const res = await searchClimateLocations(q, externalFastApiUrl);
+        const res = await searchClimateLocations(q, externalFastApiUrl, controller.signal);
         if (id === searchReqRef.current) setSearchResults(res.results);
-      } catch {
-        if (id === searchReqRef.current) setSearchResults([]);
+      } catch (err) {
+        if (id === searchReqRef.current && !(err instanceof DOMException && err.name === 'AbortError')) {
+          setSearchResults([]);
+        }
       } finally {
         if (id === searchReqRef.current) setSearching(false);
       }
@@ -150,12 +183,23 @@ export function ClimateWorkspace({
 
   const loadLiveWeather = useCallback(
     async (lat: number, lon: number) => {
+      liveAbortRef.current?.abort();
+      const controller = new AbortController();
+      liveAbortRef.current = controller;
       const id = ++liveReqRef.current;
+      const coordsKey = `${lat.toFixed(3)}:${lon.toFixed(3)}`;
+      const isNewLocation = liveCoordsKeyRef.current !== coordsKey;
+      if (isNewLocation) {
+        // Never show a previous location's readings under a newly selected location
+        setLiveCurrent(null);
+        setLiveHourly([]);
+      }
       setLiveLoading(true);
       setLiveError(null);
       try {
-        const res = await fetchLiveWeather(lat, lon, externalFastApiUrl);
+        const res = await fetchLiveWeather(lat, lon, externalFastApiUrl, controller.signal);
         if (id !== liveReqRef.current) return;
+        liveCoordsKeyRef.current = coordsKey;
         setLiveCurrent(res.current);
         setLiveHourly(res.hourly);
         setLiveStatus(res.status);
@@ -164,8 +208,16 @@ export function ClimateWorkspace({
           setLiveError(res.status.message || 'Open-Meteo live model request failed.');
         }
       } catch (err) {
-        if (id !== liveReqRef.current) return;
-        setLiveError(err instanceof Error ? err.message : 'Unable to fetch live model estimates.');
+        if (id !== liveReqRef.current || (err instanceof DOMException && err.name === 'AbortError')) {
+          return;
+        }
+        setLiveError(
+          err instanceof Error
+            ? isNewLocation
+              ? err.message
+              : `Refresh failed (showing previous reading): ${err.message}`
+            : 'Unable to fetch live model estimates.'
+        );
       } finally {
         if (id === liveReqRef.current) setLiveLoading(false);
       }
@@ -181,21 +233,39 @@ export function ClimateWorkspace({
         if (gId !== gridReqRef.current) return;
         setGlobalGrid(res.samples);
         setGlobalGridValidTime(res.validTime);
+        setGlobalGridError(null);
       })
-      .catch(() => {
-        /* keep previous valid grid */
+      .catch((err) => {
+        if (gId !== gridReqRef.current) return;
+        setGlobalGridError(
+          err instanceof Error
+            ? `Grid refresh failed (retaining last valid overlay): ${err.message}`
+            : 'Grid refresh failed; retaining last valid overlay.'
+        );
       });
     void fetchRadarMetadata(externalFastApiUrl)
       .then((res) => {
         if (rId !== radarReqRef.current) return;
         setRadar(res.radar);
+        setRadarError(null);
         if (res.radar) {
           const total = res.radar.past.length + res.radar.nowcast.length;
-          if (total > 0) setRadarFrameIndex(Math.max(0, res.radar.past.length - 1));
+          if (total > 0) {
+            setRadarFrameIndex((prev) =>
+              prev >= total || prev === 0 ? Math.max(0, res.radar!.past.length - 1) : prev
+            );
+          } else {
+            setRadarFrameIndex(0);
+          }
         }
       })
-      .catch(() => {
-        /* keep previous radar metadata */
+      .catch((err) => {
+        if (rId !== radarReqRef.current) return;
+        setRadarError(
+          err instanceof Error
+            ? `Radar metadata refresh failed: ${err.message}`
+            : 'Radar metadata refresh failed.'
+        );
       });
   }, [externalFastApiUrl]);
 
@@ -216,7 +286,16 @@ export function ClimateWorkspace({
   }, [externalFastApiUrl]);
 
   const loadEraData = useCallback(async () => {
+    eraAbortRef.current?.abort();
+    const controller = new AbortController();
+    eraAbortRef.current = controller;
     const id = ++eraReqRef.current;
+    const queryKey = `${selectedLoc.lat.toFixed(3)}:${selectedLoc.lon.toFixed(3)}:${startYear}:${endYear}:${granularity}`;
+    const isNewQuery = eraQueryKeyRef.current !== queryKey;
+    if (isNewQuery) {
+      setPoints([]);
+      setElevation(undefined);
+    }
     setEraLoading(true);
     setEraError(null);
     try {
@@ -228,9 +307,11 @@ export function ClimateWorkspace({
           endYear,
           granularity,
         },
-        externalFastApiUrl
+        externalFastApiUrl,
+        controller.signal
       );
       if (id !== eraReqRef.current) return;
+      eraQueryKeyRef.current = queryKey;
       setPoints(res.points);
       setEraStatus(res.status);
       setElevation(res.elevation);
@@ -238,9 +319,16 @@ export function ClimateWorkspace({
         setEraError(res.status.message || 'Open-Meteo ERA5 provider failed.');
       }
     } catch (err) {
-      if (id !== eraReqRef.current) return;
-      setEraError(err instanceof Error ? err.message : 'Unable to fetch ERA5 archive data.');
-      setPoints([]);
+      if (id !== eraReqRef.current || (err instanceof DOMException && err.name === 'AbortError')) {
+        return;
+      }
+      setEraError(
+        err instanceof Error
+          ? isNewQuery
+            ? err.message
+            : `Refresh failed (showing previous archive series): ${err.message}`
+          : 'Unable to fetch ERA5 archive data.'
+      );
     } finally {
       if (id === eraReqRef.current) setEraLoading(false);
     }
@@ -574,7 +662,7 @@ export function ClimateWorkspace({
             >
               <LazyEarthClimateGlobe
                 activeLayer={activeLayer}
-                onChangeLayer={setActiveLayer}
+                onChangeLayer={handleChangeLayer}
                 globalGrid={globalGrid}
                 globalGridValidTime={globalGridValidTime}
                 radar={radar}
@@ -589,18 +677,27 @@ export function ClimateWorkspace({
               />
             </Suspense>
           </GlobeErrorBoundary>
+          {(globalGridError || radarError) && (
+            <div
+              role="status"
+              className="mt-2 flex flex-col gap-1 border-l-2 border-amber-500/60 bg-amber-950/20 px-3 py-2 font-mono text-[10.5px] text-amber-200"
+            >
+              {globalGridError && <span>{globalGridError}</span>}
+              {radarError && <span>{radarError}</span>}
+            </div>
+          )}
         </div>
 
-        {/* Scientific Information Panel */}
-        <aside className="flex flex-col justify-between gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5 xl:col-span-4">
+        {/* Scientific Information Panel (Synchronized with active 3D layer) */}
+        <aside className="flex flex-col justify-between gap-4 border-t border-dark-outline-variant bg-dark-surface-container-low/70 p-5 xl:col-span-4 xl:border-t-0 xl:border-l">
           <div className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="flex items-center gap-1.5 font-mono text-[10px] text-dark-primary">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-dark-primary">
                   <MapPin className="h-3 w-3" />
                   <span>Current Model Conditions</span>
                 </div>
-                <h2 className="font-title text-[16px] font-semibold text-dark-on-surface">
+                <h2 className="mt-0.5 font-title text-[16px] font-semibold text-dark-on-surface">
                   {selectedLoc.name}
                 </h2>
                 <div className="font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
@@ -611,13 +708,16 @@ export function ClimateWorkspace({
               {liveLoading && <Loader2 className="h-4 w-4 animate-spin text-dark-primary" />}
             </div>
 
-            <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5 font-body text-[11px] leading-snug text-dark-on-surface-variant">
+            <div className="border-l-2 border-dark-primary/40 bg-dark-surface-container/60 px-3 py-2 font-body text-[11px] leading-snug text-dark-on-surface-variant">
               <strong className="text-dark-on-surface">Model Estimate (~15-min timing):</strong>{' '}
-              Numerical weather-model output from Open-Meteo — not a direct ground-station sensor reading.
+              Open-Meteo numerical weather output — not a direct ground-station sensor.
             </div>
 
             {liveError && (
-              <div className="flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-950/20 p-2.5 text-[11px] text-amber-200">
+              <div
+                role="alert"
+                className="flex items-center gap-2 border-l-2 border-amber-500 bg-amber-950/25 px-3 py-2 text-[11px] text-amber-200"
+              >
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 <span>{liveError}</span>
               </div>
@@ -625,10 +725,18 @@ export function ClimateWorkspace({
 
             {liveCurrent ? (
               <>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-3">
-                    <span className="font-label text-[10px] text-dark-on-surface-variant">2m Air Temp</span>
-                    <div className="font-mono text-[20px] font-semibold tabular-nums text-dark-on-surface">
+                <div className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant">
+                  <div
+                    className={`p-3 transition-colors ${
+                      activeLayer === 'temperature'
+                        ? 'bg-dark-surface-container-high ring-1 ring-inset ring-dark-primary/50'
+                        : 'bg-dark-surface-container'
+                    }`}
+                  >
+                    <span className="font-mono text-[9.5px] uppercase tracking-wider text-dark-on-surface-variant">
+                      2m Air Temp
+                    </span>
+                    <div className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
                       {liveCurrent.temperature2mC ?? '—'}
                       <span className="ml-1 text-[11px] text-amber-400">°C</span>
                     </div>
@@ -636,9 +744,17 @@ export function ClimateWorkspace({
                       Feels {liveCurrent.apparentTemperatureC ?? '—'}°C
                     </span>
                   </div>
-                  <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-3">
-                    <span className="font-label text-[10px] text-dark-on-surface-variant">Rel. Humidity</span>
-                    <div className="font-mono text-[20px] font-semibold tabular-nums text-dark-on-surface">
+                  <div
+                    className={`p-3 transition-colors ${
+                      activeLayer === 'humidity'
+                        ? 'bg-dark-surface-container-high ring-1 ring-inset ring-dark-primary/50'
+                        : 'bg-dark-surface-container'
+                    }`}
+                  >
+                    <span className="font-mono text-[9.5px] uppercase tracking-wider text-dark-on-surface-variant">
+                      Rel. Humidity
+                    </span>
+                    <div className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
                       {liveCurrent.relativeHumidityPct ?? '—'}
                       <span className="ml-1 text-[11px] text-dark-tertiary">%</span>
                     </div>
@@ -648,50 +764,82 @@ export function ClimateWorkspace({
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-y border-dark-outline-variant py-3 font-mono text-[11px] tabular-nums">
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 border-y border-dark-outline-variant py-3 font-mono text-[11px] tabular-nums">
                   <div>
-                    <dt className="text-dark-on-surface-variant">Surface Pressure</dt>
+                    <dt className="text-[10px] text-dark-on-surface-variant">Surface Pressure</dt>
                     <dd className="text-dark-on-surface">
                       {liveCurrent.surfacePressureHpa ?? '—'} hPa
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-dark-on-surface-variant">Sea-Level Pressure</dt>
+                    <dt className="text-[10px] text-dark-on-surface-variant">Sea-Level Pressure</dt>
                     <dd className="text-dark-on-surface">
                       {liveCurrent.pressureMslHpa ?? '—'} hPa
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-dark-on-surface-variant">10m Wind</dt>
+                  <div
+                    className={
+                      activeLayer === 'wind' ? '-mx-1.5 rounded bg-dark-primary/10 px-1.5 py-0.5' : ''
+                    }
+                  >
+                    <dt className={`text-[10px] ${activeLayer === 'wind' ? 'text-dark-primary' : 'text-dark-on-surface-variant'}`}>
+                      10m Wind
+                    </dt>
                     <dd className="text-dark-on-surface">
                       {liveCurrent.windSpeedKmh ?? '—'} km/h
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-dark-on-surface-variant">Direction / Gusts</dt>
+                  <div
+                    className={
+                      activeLayer === 'wind' ? '-mx-1.5 rounded bg-dark-primary/10 px-1.5 py-0.5' : ''
+                    }
+                  >
+                    <dt className={`text-[10px] ${activeLayer === 'wind' ? 'text-dark-primary' : 'text-dark-on-surface-variant'}`}>
+                      Direction / Gusts
+                    </dt>
                     <dd className="text-dark-on-surface">
                       {formatCompassBearing(liveCurrent.windDirectionDeg)} ·{' '}
                       {liveCurrent.windGustsKmh ?? '—'}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-dark-on-surface-variant">Model Cloud Cover</dt>
+                  <div
+                    className={
+                      activeLayer === 'cloud' ? '-mx-1.5 rounded bg-dark-primary/10 px-1.5 py-0.5' : ''
+                    }
+                  >
+                    <dt className={`text-[10px] ${activeLayer === 'cloud' ? 'text-dark-primary' : 'text-dark-on-surface-variant'}`}>
+                      Model Cloud Cover
+                    </dt>
                     <dd className="text-dark-on-surface">
                       {liveCurrent.cloudCoverPct ?? '—'} %
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-dark-on-surface-variant">Precip / Rain</dt>
+                  <div
+                    className={
+                      activeLayer === 'precipitation' || activeLayer === 'radar'
+                        ? '-mx-1.5 rounded bg-dark-primary/10 px-1.5 py-0.5'
+                        : ''
+                    }
+                  >
+                    <dt
+                      className={`text-[10px] ${
+                        activeLayer === 'precipitation' || activeLayer === 'radar'
+                          ? 'text-dark-primary'
+                          : 'text-dark-on-surface-variant'
+                      }`}
+                    >
+                      Precip / Rain
+                    </dt>
                     <dd className="text-dark-on-surface">
                       {liveCurrent.precipitationMm ?? '—'} / {liveCurrent.rainMm ?? '—'} mm
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-dark-on-surface-variant">Showers</dt>
+                    <dt className="text-[10px] text-dark-on-surface-variant">Showers</dt>
                     <dd className="text-dark-on-surface">{liveCurrent.showersMm ?? '—'} mm</dd>
                   </div>
                   <div>
-                    <dt className="text-dark-on-surface-variant">Snowfall</dt>
+                    <dt className="text-[10px] text-dark-on-surface-variant">Snowfall</dt>
                     <dd className="text-dark-on-surface">{liveCurrent.snowfallCm ?? '—'} cm</dd>
                   </div>
                 </dl>
@@ -839,29 +987,29 @@ export function ClimateWorkspace({
           </label>
         </div>
 
-        {/* KPI Strip */}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div className="rounded-xl border border-dark-outline-variant bg-dark-surface-container p-4">
-            <span className="font-label text-[11px] text-dark-on-surface-variant">Period Mean</span>
-            <div className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
+        {/* ERA5 Hairline KPI Ledger */}
+        <div className="grid grid-cols-2 divide-y divide-dark-outline-variant border border-dark-outline-variant bg-dark-surface-container/60 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <div className="p-4">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-dark-on-surface-variant">Period Mean</span>
+            <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
               {avgMean} <span className="text-[12px] text-dark-primary">°C</span>
             </div>
           </div>
-          <div className="rounded-xl border border-dark-outline-variant bg-dark-surface-container p-4">
-            <span className="font-label text-[11px] text-dark-on-surface-variant">Start-to-End Δ</span>
-            <div className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
+          <div className="p-4">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-dark-on-surface-variant">Start-to-End Δ</span>
+            <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
               {delta} <span className="text-[12px] text-warning">°C</span>
             </div>
           </div>
-          <div className="rounded-xl border border-dark-outline-variant bg-dark-surface-container p-4">
-            <span className="font-label text-[11px] text-dark-on-surface-variant">Cumulative Precip</span>
-            <div className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
+          <div className="p-4">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-dark-on-surface-variant">Cumulative Precip</span>
+            <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
               {totalPrec} <span className="text-[12px] text-dark-secondary">mm</span>
             </div>
           </div>
-          <div className="rounded-xl border border-dark-outline-variant bg-dark-surface-container p-4">
-            <span className="font-label text-[11px] text-dark-on-surface-variant">Grid Elevation</span>
-            <div className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
+          <div className="p-4">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-dark-on-surface-variant">Grid Elevation</span>
+            <div className="mt-1 font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
               {typeof elevation === 'number' ? elevation : '—'}{' '}
               <span className="text-[12px] text-dark-on-surface-variant">m</span>
             </div>

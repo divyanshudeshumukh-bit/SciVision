@@ -57,51 +57,67 @@ export function OpeningSplash({ onComplete }: OpeningSplashProps) {
     resize();
     window.addEventListener('resize', resize);
 
-    const count = Math.min(54, Math.max(24, Math.floor(window.innerWidth / 28)));
-    const nodes = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      r: 1.4 + Math.random() * 1.6,
+    const count = Math.min(36, Math.max(18, Math.floor(window.innerWidth / 42)));
+    const stars = Array.from({ length: count }, (_, idx) => ({
+      angle: (idx / count) * Math.PI * 2,
+      radius: 120 + ((idx * 67) % Math.max(180, Math.min(window.innerWidth, window.innerHeight) * 0.44)),
+      speed: (idx % 2 === 0 ? 1 : -1) * (0.0007 + (idx % 5) * 0.00025),
+      size: 1 + (idx % 3) * 0.65,
     }));
 
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const maxDist = 145;
+    const startTs = performance.now();
+    const draw = (now: number) => {
+      const elapsed = now - startTs;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
 
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i];
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < 0 || a.x > canvas.width) a.vx *= -1;
-        if (a.y < 0 || a.y > canvas.height) a.vy *= -1;
+      // Subtle crosshair hairlines
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, h);
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
+      ctx.stroke();
 
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxDist) {
-            const alpha = (1 - dist / maxDist) * 0.22;
-            ctx.strokeStyle = `rgba(34, 211, 238, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.8;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-
-        ctx.fillStyle = 'rgba(20, 184, 166, 0.72)';
+      // Concentric calibration rings
+      const baseR = Math.min(w, h) * 0.22;
+      [0.65, 1, 1.42].forEach((mul, ringIdx) => {
+        ctx.strokeStyle =
+          ringIdx === 1 ? 'rgba(34, 211, 238, 0.16)' : 'rgba(96, 165, 250, 0.09)';
+        ctx.setLineDash(ringIdx === 0 ? [4, 6] : []);
         ctx.beginPath();
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.arc(cx, cy, baseR * mul, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Sweeping arc
+      const sweepAngle = (elapsed * 0.0014) % (Math.PI * 2);
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR, sweepAngle, sweepAngle + 0.9);
+      ctx.stroke();
+
+      // Subtle orbital reference nodes
+      for (const s of stars) {
+        s.angle += s.speed;
+        const x = cx + Math.cos(s.angle) * s.radius;
+        const y = cy + Math.sin(s.angle) * s.radius * 0.85;
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.48)';
+        ctx.beginPath();
+        ctx.arc(x, y, s.size, 0, Math.PI * 2);
         ctx.fill();
       }
       animId = requestAnimationFrame(draw);
     };
 
-    draw();
+    animId = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(animId);
@@ -133,10 +149,10 @@ export function OpeningSplash({ onComplete }: OpeningSplashProps) {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 flex flex-col items-center gap-5 px-6 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-dark-primary/30 bg-dark-surface-container/80 backdrop-blur-sm">
+      <div className="relative z-10 flex flex-col items-center gap-4 px-6 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-md border border-dark-primary/35 bg-[#060911]/90">
           <svg
-            className="h-12 w-12"
+            className="h-10 w-10"
             viewBox="0 0 40 40"
             fill="none"
             aria-hidden="true"
@@ -147,7 +163,7 @@ export function OpeningSplash({ onComplete }: OpeningSplashProps) {
               r="14"
               stroke="#22D3EE"
               strokeWidth="1.5"
-              strokeDasharray="4 3"
+              strokeDasharray="3.5 3"
             />
             <ellipse
               cx="20"
@@ -158,22 +174,22 @@ export function OpeningSplash({ onComplete }: OpeningSplashProps) {
               stroke="#14B8A6"
               strokeWidth="1.4"
             />
-            <circle cx="20" cy="20" r="4" fill="#22D3EE" />
-            <circle cx="31" cy="11" r="2.2" fill="#10B981" />
+            <circle cx="20" cy="20" r="3.6" fill="#22D3EE" />
+            <circle cx="31" cy="11" r="2.1" fill="#10B981" />
           </svg>
         </div>
 
-        <div className="flex flex-col items-center gap-1.5">
+        <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-2">
-            <h1 className="font-display text-[40px] font-semibold tracking-tight text-dark-on-surface sm:text-[48px]">
+            <h1 className="font-display text-[42px] font-semibold tracking-tight text-dark-on-surface sm:text-[50px]">
               SciVision
             </h1>
-            <span className="rounded border border-dark-primary/30 bg-dark-surface-container px-2 py-0.5 font-mono text-[12px] text-dark-primary">
+            <span className="border-l border-dark-primary/40 pl-2 font-mono text-[11px] tracking-[0.2em] text-dark-primary">
               SV
             </span>
           </div>
-          <p className="font-label text-[14px] tracking-wide text-dark-on-surface-variant">
-            Explore. Visualise. Understand.
+          <p className="font-mono text-[11px] tracking-[0.18em] uppercase text-dark-on-surface-variant">
+            Explore · Visualise · Understand
           </p>
         </div>
       </div>
@@ -181,9 +197,9 @@ export function OpeningSplash({ onComplete }: OpeningSplashProps) {
       <button
         type="button"
         onClick={handleSkip}
-        className="absolute bottom-8 right-8 z-10 rounded-lg border border-dark-outline-variant bg-dark-surface-container/80 px-4 py-2 font-label text-[12px] font-medium text-dark-on-surface-variant transition-colors hover:border-dark-primary hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
+        className="absolute right-8 bottom-8 z-10 rounded-md border border-dark-outline-variant bg-[#060911]/90 px-4 py-1.5 font-mono text-[11px] text-dark-on-surface-variant transition-colors hover:border-dark-primary hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
       >
-        Skip animation
+        Skip
       </button>
     </div>
   );

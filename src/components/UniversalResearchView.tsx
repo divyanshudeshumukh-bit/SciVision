@@ -222,10 +222,10 @@ export function UniversalResearchView({
       {/* Persistent Research Input Bar */}
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-4 focus-within:border-dark-primary sm:flex-row sm:items-center"
+        className="flex flex-col gap-3 border-b border-dark-outline-variant bg-dark-surface-container-low/70 px-1 py-3 focus-within:border-dark-primary sm:flex-row sm:items-center sm:px-4"
       >
         <div className="flex flex-1 items-center gap-3">
-          <Search className="h-5 w-5 shrink-0 text-dark-primary" aria-hidden="true" />
+          <Search className="h-4.5 w-4.5 shrink-0 text-dark-primary" aria-hidden="true" />
           <input
             type="text"
             value={draftQuery}
@@ -237,7 +237,7 @@ export function UniversalResearchView({
         <button
           type="submit"
           disabled={loading || !draftQuery.trim()}
-          className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-dark-primary px-4 py-2 font-label text-[12px] font-semibold text-dark-on-primary transition-colors hover:bg-dark-secondary hover:text-dark-on-secondary disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap bg-dark-primary px-4 py-2 font-label text-[12px] font-semibold text-dark-on-primary transition-colors hover:bg-dark-secondary hover:text-dark-on-secondary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -255,8 +255,8 @@ export function UniversalResearchView({
 
       {/* Loading State */}
       {loading && (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dark-outline-variant bg-dark-surface-container-low px-6 py-16 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-dark-primary" />
+        <div className="flex flex-col items-center justify-center gap-4 border-y border-dark-outline-variant bg-dark-surface-container-low/40 px-6 py-16 text-center">
+          <Loader2 className="h-7 w-7 animate-spin text-dark-primary" />
           <div className="flex flex-col gap-1">
             <h2 className="font-title text-[16px] font-semibold text-dark-on-surface">
               Querying live scientific repositories
@@ -274,7 +274,7 @@ export function UniversalResearchView({
       {!loading && error && (
         <div
           role="alert"
-          className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-rose-500/40 bg-rose-950/20 p-5"
+          className="flex flex-wrap items-start justify-between gap-4 border-l-2 border-rose-400 bg-rose-950/20 px-5 py-4"
         >
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center gap-2 text-rose-300">
@@ -289,7 +289,7 @@ export function UniversalResearchView({
             <button
               type="button"
               onClick={() => onRunQuery(draftQuery.trim())}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-400/50 bg-rose-950/40 px-3.5 py-2 font-label text-[12px] font-medium text-rose-200 hover:bg-rose-900/50"
+              className="inline-flex shrink-0 items-center gap-1.5 border border-rose-400/50 bg-rose-950/40 px-3.5 py-2 font-label text-[12px] font-medium text-rose-200 hover:bg-rose-900/50"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>Retry</span>
@@ -300,25 +300,28 @@ export function UniversalResearchView({
 
       {/* Empty State */}
       {!loading && !error && !result && (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dark-outline-variant bg-dark-surface-container-low px-6 py-16 text-center">
-          <FlaskConical className="h-10 w-10 text-dark-primary/70" />
-          <div className="flex max-w-lg flex-col gap-1.5">
-            <h2 className="font-headline text-[24px] font-semibold text-dark-on-surface">
+        <div className="flex flex-col items-start gap-6 border-y border-dark-outline-variant py-12">
+          <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-wider text-dark-primary">
+            <FlaskConical className="h-4 w-4" />
+            <span>Universal Evidence Dossier</span>
+          </div>
+          <div className="flex max-w-2xl flex-col gap-2">
+            <h2 className="font-headline text-[28px] font-semibold leading-tight text-dark-on-surface">
               Ready for open-ended scientific research
             </h2>
-            <p className="font-body text-[14px] text-dark-on-surface-variant">
+            <p className="font-body text-[14px] leading-relaxed text-dark-on-surface-variant">
               Enter any question above—from extremophile survival mechanisms to
               superconductivity or exoplanet atmospheres. SciVision routes the
               question to matching live data providers and never fabricates mock results.
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-2 pt-2">
+          <div className="grid w-full grid-cols-1 divide-y divide-dark-outline-variant border-y border-dark-outline-variant md:grid-cols-2 md:divide-x">
             {[
               'How do living organisms survive in extreme environments?',
               'Investigate the relationship between ocean temperatures and marine biodiversity.',
               'Explain the physics behind superconductivity.',
               'Research recent developments in gene editing.',
-            ].map((example) => (
+            ].map((example, idx) => (
               <button
                 key={example}
                 type="button"
@@ -326,9 +329,15 @@ export function UniversalResearchView({
                   setDraftQuery(example);
                   onRunQuery(example);
                 }}
-                className="rounded-lg border border-dark-outline-variant bg-dark-surface-container px-3 py-1.5 font-label text-[12px] text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface"
+                className="group flex items-center justify-between gap-3 px-4 py-3 text-left font-body text-[13px] text-dark-on-surface-variant transition-colors hover:bg-dark-surface-container-low hover:text-dark-on-surface"
               >
-                {example}
+                <span className="flex items-baseline gap-2.5">
+                  <span className="font-mono text-[10px] text-dark-primary">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{example}</span>
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-dark-outline transition-colors group-hover:text-dark-primary" />
               </button>
             ))}
           </div>
@@ -347,15 +356,15 @@ export function UniversalResearchView({
           const hasCorrections = (validation?.corrections?.length ?? 0) > 0;
 
           return (
-            <div className="flex flex-col gap-6">
-              {/* Unified Research Status Banner */}
+            <div className="flex flex-col gap-8">
+              {/* Unified Research Status Rule */}
               <div
-                className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${unifiedMeta.borderClass} ${unifiedMeta.bgClass}`}
+                className={`flex flex-wrap items-center justify-between gap-3 border-l-2 px-4 py-2.5 ${unifiedMeta.borderClass} ${unifiedMeta.bgClass}`}
               >
                 <div className="flex items-start gap-2.5">
                   <UnifiedIcon className={`mt-0.5 h-4 w-4 shrink-0 ${unifiedMeta.colorClass}`} />
-                  <div className="flex flex-col gap-0.5">
-                    <span className={`font-mono text-[12px] font-semibold ${unifiedMeta.colorClass}`}>
+                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                    <span className={`font-mono text-[11px] font-semibold tracking-wider ${unifiedMeta.colorClass}`}>
                       {unifiedMeta.label}
                     </span>
                     <span className="font-body text-[12px] text-dark-on-surface-variant">
@@ -367,7 +376,7 @@ export function UniversalResearchView({
                   <button
                     type="button"
                     onClick={() => onRunQuery(result.query)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-400/50 bg-rose-950/40 px-3 py-1.5 font-label text-[12px] font-medium text-rose-200 hover:bg-rose-900/50"
+                    className="inline-flex shrink-0 items-center gap-1.5 border border-rose-400/50 bg-rose-950/40 px-3 py-1.5 font-label text-[12px] font-medium text-rose-200 hover:bg-rose-900/50"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>Retry Query</span>
@@ -377,9 +386,9 @@ export function UniversalResearchView({
 
               {/* Interactive Clarification Panel for NEEDS_INPUT */}
               {unifiedStatus === 'NEEDS_INPUT' && result.clarification && (
-                <section className="flex flex-col gap-4 rounded-2xl border border-dark-primary/45 bg-dark-surface-container p-6">
+                <section className="flex flex-col gap-4 border-y border-dark-primary/45 bg-dark-surface-container-low/70 py-5 px-4">
                   <div className="flex flex-col gap-1">
-                    <span className="font-mono text-[11px] text-dark-primary">
+                    <span className="font-mono text-[11px] tracking-wider text-dark-primary">
                       CLARIFICATION REQUIRED · {result.clarification.missingField.toUpperCase()}
                     </span>
                     <h2 className="font-title text-[17px] font-semibold text-dark-on-surface">
@@ -400,7 +409,7 @@ export function UniversalResearchView({
                             setDraftQuery(opt.refinedQuery);
                             onRunQuery(opt.refinedQuery);
                           }}
-                          className="rounded-lg border border-dark-outline-variant bg-dark-surface-container-low px-3.5 py-2 font-label text-[12px] font-medium text-dark-on-surface transition-colors hover:border-dark-primary hover:text-dark-primary"
+                          className="border border-dark-outline-variant bg-dark-surface-container-lowest px-3.5 py-2 font-label text-[12px] font-medium text-dark-on-surface transition-colors hover:border-dark-primary hover:text-dark-primary"
                         >
                           {opt.label}
                         </button>
@@ -417,12 +426,12 @@ export function UniversalResearchView({
                       value={customLocation}
                       onChange={(e) => setCustomLocation(e.target.value)}
                       placeholder="Or enter a city name or coordinates (e.g., Tokyo, or 35.68, 139.65)"
-                      className="flex-1 rounded-lg border border-dark-outline-variant bg-dark-surface-container-lowest px-3.5 py-2 font-mono text-[12px] text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:border-dark-primary focus:outline-none"
+                      className="flex-1 border border-dark-outline-variant bg-dark-surface-container-lowest px-3.5 py-2 font-mono text-[12px] text-dark-on-surface placeholder:text-dark-on-surface-variant/60 focus:border-dark-primary focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={!customLocation.trim()}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-dark-primary px-4 py-2 font-label text-[12px] font-semibold text-dark-on-primary hover:bg-dark-secondary hover:text-dark-on-secondary disabled:opacity-50"
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 bg-dark-primary px-4 py-2 font-label text-[12px] font-semibold text-dark-on-primary hover:bg-dark-secondary hover:text-dark-on-secondary disabled:opacity-50"
                     >
                       <span>Run With Location</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -431,348 +440,355 @@ export function UniversalResearchView({
                 </section>
               )}
 
-              {/* Header & Discipline Identification */}
-              <section className="grid grid-cols-1 gap-6 rounded-2xl border border-dark-outline-variant bg-dark-surface-container p-6 lg:grid-cols-12">
-                <div className="flex flex-col justify-between gap-4 lg:col-span-8">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                      <span className="font-mono text-dark-primary">
+              {/* Header & Discipline Identification (Dossier Masthead) */}
+              <section className="grid grid-cols-1 gap-6 border-b border-dark-outline-variant pb-7 lg:grid-cols-12">
+                <div className={`flex flex-col justify-between gap-5 ${imageSrc ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
+                  <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
+                      <span className="text-dark-primary">
                         {result.primaryDiscipline}
                       </span>
                       {result.secondaryDisciplines.length > 0 && (
                         <>
-                          <span className="text-dark-outline">·</span>
-                          <span className="font-mono text-dark-on-surface-variant">
-                            {result.secondaryDisciplines.join(' / ')}
+                          <span className="text-dark-outline">/</span>
+                          <span className="text-dark-on-surface-variant">
+                            {result.secondaryDisciplines.join(', ')}
                           </span>
                         </>
                       )}
-                      <span className="text-dark-outline">·</span>
-                      <span className={`font-mono ${unifiedMeta.colorClass}`}>
-                        {unifiedMeta.label}
-                      </span>
                     </div>
 
-                    <h1 className="font-headline text-[28px] font-semibold leading-tight text-dark-on-surface text-balance sm:text-[32px]">
+                    <h1 className="font-headline text-[30px] font-semibold leading-[1.15] text-dark-on-surface text-balance sm:text-[36px]">
                       {result.query}
                     </h1>
 
-                    <p className="font-body text-[12px] leading-relaxed text-dark-on-surface-variant">
+                    <p className="max-w-3xl font-body text-[13px] leading-relaxed text-dark-on-surface-variant">
                       {result.routingRationale}
                     </p>
                   </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 border-t border-dark-outline-variant pt-4">
-                <button
-                  type="button"
-                  onClick={() => onToggleSaveResult(result.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 font-label text-[12px] font-medium transition-colors ${
-                    isResultSaved
-                      ? 'border-dark-primary/50 bg-dark-primary-container/25 text-dark-primary'
-                      : 'border-dark-outline-variant bg-dark-surface-container-low text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface'
-                  }`}
-                >
-                  {isResultSaved ? (
-                    <BookmarkCheck className="h-4 w-4" />
-                  ) : (
-                    <Bookmark className="h-4 w-4" />
-                  )}
-                  <span>{isResultSaved ? 'Result Saved' : 'Save Result'}</span>
-                </button>
-                <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                  Search terms: {result.searchTermsUsed.join(', ')}
-                </span>
-              </div>
-            </div>
-
-            {imageSrc && (
-              <div className="overflow-hidden rounded-xl border border-dark-outline-variant bg-dark-surface-container-lowest lg:col-span-4">
-                <ImageWithFallback
-                  src={imageSrc}
-                  alt={`${result.primaryDiscipline} scientific visual`}
-                  className="h-48 w-full object-cover lg:h-full"
-                  fallbackIcon={FlaskConical}
-                />
-              </div>
-            )}
-          </section>
-
-          {/* Transparent Live Provider Status Strip */}
-          <section
-            aria-label="Scientific provider status"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-          >
-            {result.providerStatuses.map((ps) => {
-              const meta = STATUS_META[ps.status];
-              const StatusIcon = meta.Icon;
-              return (
-                <div
-                  key={ps.provider}
-                  className="flex flex-col gap-1 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-3.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate font-label text-[12px] font-medium text-dark-on-surface">
-                      {ps.label}
-                    </span>
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 font-mono text-[11px] ${meta.colorClass}`}
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onToggleSaveResult(result.id)}
+                      className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-label text-[12px] font-medium transition-colors ${
+                        isResultSaved
+                          ? 'border-dark-primary/60 bg-dark-primary-container/25 text-dark-primary'
+                          : 'border-dark-outline-variant bg-transparent text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface'
+                      }`}
                     >
-                      <StatusIcon className="h-3.5 w-3.5" />
-                      <span>{meta.label}</span>
+                      {isResultSaved ? (
+                        <BookmarkCheck className="h-4 w-4" />
+                      ) : (
+                        <Bookmark className="h-4 w-4" />
+                      )}
+                      <span>{isResultSaved ? 'Result Saved' : 'Save Dossier'}</span>
+                    </button>
+                    <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                      Terms: {result.searchTermsUsed.join(', ')}
                     </span>
                   </div>
-                  <span className="truncate font-mono text-[11px] text-dark-on-surface-variant">
-                    {ps.recordCount} records
-                    {ps.latencyMs ? ` · ${ps.latencyMs}ms` : ''}
-                    {ps.cached ? ' · cached' : ''}
-                  </span>
-                  {ps.message && (
-                    <span className="line-clamp-2 font-body text-[11px] text-dark-on-surface-variant/85">
-                      {ps.message}
-                    </span>
-                  )}
                 </div>
-              );
-            })}
-          </section>
 
-          {/* Numerical Evidence Strip (strictly real retrieved counts/metrics) */}
-          {result.numericalEvidence.length > 0 && (
-            <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {result.numericalEvidence.map((item) => (
-                <div
-                  key={item.label}
-                  className="flex flex-col gap-1 rounded-xl border border-dark-outline-variant bg-dark-surface-container p-4"
-                >
-                  <span className="font-label text-[11px] text-dark-on-surface-variant">
-                    {item.label}
-                  </span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="font-mono text-[22px] font-semibold tabular-nums text-dark-on-surface">
-                      {item.value}
-                    </span>
-                    {item.unit && (
-                      <span className="font-mono text-[11px] text-dark-primary">
-                        {item.unit}
-                      </span>
-                    )}
+                {imageSrc && (
+                  <div className="overflow-hidden border border-dark-outline-variant bg-dark-surface-container-lowest lg:col-span-4">
+                    <ImageWithFallback
+                      src={imageSrc}
+                      alt={`${result.primaryDiscipline} scientific visual`}
+                      className="h-48 w-full object-cover lg:h-full"
+                      fallbackIcon={FlaskConical}
+                    />
                   </div>
-                  <span className="font-mono text-[10px] text-dark-on-surface-variant/80">
-                    {item.source}
-                    {item.kind ? ` · ${EVIDENCE_KIND_META[item.kind].label}` : ''}
-                  </span>
-                </div>
-              ))}
-            </section>
-          )}
-
-          {/* Evidence Provenance Classification Strip */}
-          {evidenceItems.length > 0 && (
-            <section
-              aria-label="Evidence provenance classification"
-              className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-title text-[14px] font-semibold text-dark-on-surface">
-                  Evidence Provenance Classification
-                </h2>
-                <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                  {evidenceItems.length} classified records
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {evidenceItems.map((ev) => {
-                  const evMeta = EVIDENCE_KIND_META[ev.kind];
-                  return (
-                    <div
-                      key={ev.id}
-                      className="flex flex-col gap-1 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-3"
-                    >
-                      <span className={`font-mono text-[10px] font-semibold ${evMeta.colorClass}`}>
-                        {evMeta.label}
-                      </span>
-                      <span className="font-title text-[12px] font-medium text-dark-on-surface">
-                        {ev.label}
-                      </span>
-                      <span className="font-body text-[11px] leading-snug text-dark-on-surface-variant">
-                        {ev.detail}
-                      </span>
-                      <span className="font-mono text-[10px] text-dark-on-surface-variant/75">
-                        Source: {ev.source}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {/* Collapsible Validation & Self-Correction Report */}
-          {validation && (
-            <section className="rounded-xl border border-dark-outline-variant bg-dark-surface-container-low">
-              <button
-                type="button"
-                onClick={() => setShowValidation((prev) => !prev)}
-                className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left"
-              >
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <ShieldCheck
-                    className={`h-4 w-4 ${validation.passed ? 'text-success' : 'text-warning'}`}
-                  />
-                  <span className="font-title text-[14px] font-semibold text-dark-on-surface">
-                    Validation & Self-Correction Report
-                  </span>
-                  <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                    {validation.corrections.length} audits ·{' '}
-                    {validation.duplicatesRemoved} duplicates removed ·{' '}
-                    {validation.unitConversionsApplied} unit conversions
-                  </span>
-                </div>
-                {showValidation ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
                 )}
-              </button>
+              </section>
 
-              {showValidation && (
-                <div className="flex flex-col gap-4 border-t border-dark-outline-variant px-5 py-4">
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                    <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                      <div className="font-mono text-[10px] text-dark-on-surface-variant">Duplicates Removed</div>
-                      <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                        {validation.duplicatesRemoved}
+              {/* Numerical Evidence Ledger (strictly real retrieved counts/metrics) */}
+              {result.numericalEvidence.length > 0 && (
+                <section
+                  aria-label="Numerical evidence summary"
+                  className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant lg:grid-cols-4"
+                >
+                  {result.numericalEvidence.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex flex-col gap-1 bg-dark-surface-container-low px-4 py-3.5"
+                    >
+                      <span className="font-label text-[11px] uppercase tracking-wide text-dark-on-surface-variant">
+                        {item.label}
+                      </span>
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="font-mono text-[24px] font-semibold tabular-nums text-dark-on-surface">
+                          {item.value}
+                        </span>
+                        {item.unit && (
+                          <span className="font-mono text-[11px] text-dark-primary">
+                            {item.unit}
+                          </span>
+                        )}
                       </div>
+                      <span className="font-mono text-[10px] text-dark-on-surface-variant/80">
+                        {item.source}
+                        {item.kind ? ` · ${EVIDENCE_KIND_META[item.kind].label}` : ''}
+                      </span>
                     </div>
-                    <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                      <div className="font-mono text-[10px] text-dark-on-surface-variant">Missing Abstracts</div>
-                      <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                        {validation.missingValuesDetected}
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                      <div className="font-mono text-[10px] text-dark-on-surface-variant">Charts Rejected</div>
-                      <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                        {validation.invalidChartsRejected}
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                      <div className="font-mono text-[10px] text-dark-on-surface-variant">Unit Conversions</div>
-                      <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                        {validation.unitConversionsApplied}
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-dark-outline-variant bg-dark-surface-container p-2.5">
-                      <div className="font-mono text-[10px] text-dark-on-surface-variant">Temporal Coverage</div>
-                      <div className="font-mono text-[14px] font-semibold tabular-nums text-dark-primary">
-                        {validation.temporalCoverage || '—'}
-                      </div>
-                    </div>
+                  ))}
+                </section>
+              )}
+
+              {/* Research Overview & Main Findings (Editorial 2-Column) */}
+              <div className="grid grid-cols-1 gap-8 border-b border-dark-outline-variant pb-8 lg:grid-cols-12">
+                <section className="flex flex-col gap-4 lg:col-span-7">
+                  <div className="sci-dossier-rule pb-2">
+                    <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                      Research Overview
+                    </h2>
                   </div>
+                  <p className="font-body text-[14px] leading-[1.75] text-dark-on-surface-variant">
+                    {result.overview}
+                  </p>
 
-                  {hasCorrections ? (
-                    <div className="flex flex-col gap-2">
-                      {validation.corrections.map((c) => (
-                        <div
-                          key={c.id}
-                          className="flex flex-col gap-1 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-3"
-                        >
-                          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                            <span
-                              className={
-                                c.severity === 'corrected'
-                                  ? 'text-success'
-                                  : c.severity === 'warning'
-                                  ? 'text-warning'
-                                  : 'text-dark-primary'
-                              }
-                            >
-                              {c.severity.toUpperCase()}
-                            </span>
-                            <span className="text-dark-outline">·</span>
-                            <span className="text-dark-on-surface-variant">{c.category}</span>
-                            {c.originalValue && c.correctedValue && (
-                              <>
-                                <span className="text-dark-outline">·</span>
-                                <span className="text-dark-secondary">
-                                  {c.originalValue} → {c.correctedValue}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                          <p className="font-body text-[12px] text-dark-on-surface">
-                            <span className="font-medium">Detected:</span> {c.detected}
-                          </p>
-                          <p className="font-body text-[12px] text-dark-on-surface-variant">
-                            <span className="font-medium text-dark-on-surface">Action:</span> {c.actionTaken}
+                  {result.scientificExplanations.length > 0 && (
+                    <div className="mt-2 flex flex-col divide-y divide-dark-outline-variant border-t border-dark-outline-variant">
+                      {result.scientificExplanations.map((ex, i) => (
+                        <div key={i} className="flex flex-col gap-1 py-3.5">
+                          <h4 className="font-title text-[14px] font-medium text-dark-primary">
+                            {ex.heading}
+                          </h4>
+                          <p className="font-body text-[13px] leading-relaxed text-dark-on-surface-variant">
+                            {ex.content}
                           </p>
                         </div>
                       ))}
                     </div>
-                  ) : (
-                    <p className="font-body text-[12px] text-dark-on-surface-variant">
-                      No routing mismatches, duplicate records, or unit issues required automatic correction for this query.
-                    </p>
                   )}
+                </section>
+
+                <section className="flex flex-col gap-4 lg:col-span-5 lg:border-l lg:border-dark-outline-variant lg:pl-8">
+                  <div className="sci-dossier-rule pb-2">
+                    <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                      Main Findings
+                    </h2>
+                  </div>
+                  {result.mainFindings.length === 0 ? (
+                    <p className="font-body text-[13px] text-dark-on-surface-variant">
+                      No synthesized findings were returned for this query. Inspect the retrieved references below.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col divide-y divide-dark-outline-variant/70">
+                      {result.mainFindings.map((finding, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-3 py-3 font-body text-[13px] leading-relaxed text-dark-on-surface"
+                        >
+                          <span className="mt-0.5 font-mono text-[11px] tabular-nums text-dark-primary">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
+                          <span>{finding}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
+
+              {/* Transparent Live Provider Matrix */}
+              <section aria-label="Scientific provider status" className="flex flex-col gap-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                    Provider Execution Matrix
+                  </h2>
+                  <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                    {result.providerStatuses.length} queried
+                  </span>
                 </div>
-              )}
-            </section>
-          )}
-
-          {/* Research Overview & Main Findings */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="flex flex-col gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-6 lg:col-span-7">
-              <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
-                Research Overview
-              </h2>
-              <p className="font-body text-[14px] leading-[1.7] text-dark-on-surface-variant">
-                {result.overview}
-              </p>
-
-              {result.scientificExplanations.length > 0 && (
-                <div className="flex flex-col gap-4 border-t border-dark-outline-variant pt-4">
-                  <h3 className="font-title text-[15px] font-semibold text-dark-on-surface">
-                    Scientific Explanations
-                  </h3>
-                  {result.scientificExplanations.map((ex, i) => (
-                    <div key={i} className="flex flex-col gap-1">
-                      <h4 className="font-title text-[14px] font-medium text-dark-primary">
-                        {ex.heading}
-                      </h4>
-                      <p className="font-body text-[13px] leading-relaxed text-dark-on-surface-variant">
-                        {ex.content}
-                      </p>
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {result.providerStatuses.map((ps) => {
+                    const meta = STATUS_META[ps.status];
+                    const StatusIcon = meta.Icon;
+                    return (
+                      <div
+                        key={ps.provider}
+                        className="flex flex-col gap-1 bg-dark-surface-container-low px-3.5 py-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate font-label text-[12px] font-medium text-dark-on-surface">
+                            {ps.label}
+                          </span>
+                          <span
+                            className={`inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase ${meta.colorClass}`}
+                          >
+                            <StatusIcon className="h-3 w-3" />
+                            <span>{meta.label}</span>
+                          </span>
+                        </div>
+                        <span className="truncate font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
+                          {ps.recordCount} records
+                          {ps.latencyMs ? ` · ${ps.latencyMs}ms` : ''}
+                          {ps.cached ? ' · cached' : ''}
+                        </span>
+                        {ps.message && (
+                          <span className="line-clamp-2 font-body text-[11px] text-dark-on-surface-variant/85">
+                            {ps.message}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              )}
-            </section>
+              </section>
 
-            <section className="flex flex-col gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-6 lg:col-span-5">
-              <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
-                Main Findings
-              </h2>
-              {result.mainFindings.length === 0 ? (
-                <p className="font-body text-[13px] text-dark-on-surface-variant">
-                  No synthesized findings were returned for this query. Inspect the retrieved references below.
-                </p>
-              ) : (
-                <ul className="flex flex-col gap-3">
-                  {result.mainFindings.map((finding, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start gap-2.5 font-body text-[13px] leading-relaxed text-dark-on-surface"
-                    >
-                      <span className="mt-0.5 font-mono text-[11px] text-dark-primary tabular-nums">
-                        {String(idx + 1).padStart(2, '0')}.
+              {/* Evidence Provenance Ledger */}
+              {evidenceItems.length > 0 && (
+                <section
+                  aria-label="Evidence provenance classification"
+                  className="flex flex-col gap-3"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                      Evidence Provenance Classification
+                    </h2>
+                    <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                      {evidenceItems.length} classified records
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-2 lg:grid-cols-3">
+                    {evidenceItems.map((ev) => {
+                      const evMeta = EVIDENCE_KIND_META[ev.kind];
+                      return (
+                        <div
+                          key={ev.id}
+                          className="flex flex-col gap-1 bg-dark-surface-container-low px-3.5 py-3"
+                        >
+                          <span className={`font-mono text-[10px] font-semibold uppercase tracking-wide ${evMeta.colorClass}`}>
+                            {evMeta.label}
+                          </span>
+                          <span className="font-title text-[12px] font-medium text-dark-on-surface">
+                            {ev.label}
+                          </span>
+                          <span className="font-body text-[11px] leading-snug text-dark-on-surface-variant">
+                            {ev.detail}
+                          </span>
+                          <span className="font-mono text-[10px] text-dark-on-surface-variant/75">
+                            Source: {ev.source}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* Collapsible Validation & Self-Correction Ledger */}
+              {validation && (
+                <section className="border-y border-dark-outline-variant">
+                  <button
+                    type="button"
+                    onClick={() => setShowValidation((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-3 py-3.5 text-left transition-colors hover:bg-dark-surface-container-low/50 px-1"
+                  >
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <ShieldCheck
+                        className={`h-4 w-4 ${validation.passed ? 'text-success' : 'text-warning'}`}
+                      />
+                      <span className="font-title text-[14px] font-semibold text-dark-on-surface">
+                        Validation & Self-Correction Report
                       </span>
-                      <span>{finding}</span>
-                    </li>
-                  ))}
-                </ul>
+                      <span className="font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
+                        {validation.corrections.length} audits ·{' '}
+                        {validation.duplicatesRemoved} duplicates removed ·{' '}
+                        {validation.unitConversionsApplied} unit conversions
+                      </span>
+                    </div>
+                    {showValidation ? (
+                      <ChevronUp className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
+                    )}
+                  </button>
+
+                  {showValidation && (
+                    <div className="flex flex-col gap-4 border-t border-dark-outline-variant py-4">
+                      <div className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-3 lg:grid-cols-5">
+                        <div className="bg-dark-surface-container-low px-3 py-2.5">
+                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Duplicates Removed</div>
+                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                            {validation.duplicatesRemoved}
+                          </div>
+                        </div>
+                        <div className="bg-dark-surface-container-low px-3 py-2.5">
+                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Missing Abstracts</div>
+                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                            {validation.missingValuesDetected}
+                          </div>
+                        </div>
+                        <div className="bg-dark-surface-container-low px-3 py-2.5">
+                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Charts Rejected</div>
+                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                            {validation.invalidChartsRejected}
+                          </div>
+                        </div>
+                        <div className="bg-dark-surface-container-low px-3 py-2.5">
+                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Unit Conversions</div>
+                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                            {validation.unitConversionsApplied}
+                          </div>
+                        </div>
+                        <div className="bg-dark-surface-container-low px-3 py-2.5">
+                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Temporal Coverage</div>
+                          <div className="font-mono text-[14px] font-semibold tabular-nums text-dark-primary">
+                            {validation.temporalCoverage || '—'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {hasCorrections ? (
+                        <div className="flex flex-col divide-y divide-dark-outline-variant border-y border-dark-outline-variant">
+                          {validation.corrections.map((c) => (
+                            <div
+                              key={c.id}
+                              className="flex flex-col gap-1 bg-dark-surface-container-low/40 px-3 py-2.5"
+                            >
+                              <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                                <span
+                                  className={
+                                    c.severity === 'corrected'
+                                      ? 'text-success'
+                                      : c.severity === 'warning'
+                                      ? 'text-warning'
+                                      : 'text-dark-primary'
+                                  }
+                                >
+                                  {c.severity.toUpperCase()}
+                                </span>
+                                <span className="text-dark-outline">·</span>
+                                <span className="text-dark-on-surface-variant">{c.category}</span>
+                                {c.originalValue && c.correctedValue && (
+                                  <>
+                                    <span className="text-dark-outline">·</span>
+                                    <span className="text-dark-secondary">
+                                      {c.originalValue} → {c.correctedValue}
+                                    </span>
+                                  </>
+                                )}
+                              </div>
+                              <p className="font-body text-[12px] text-dark-on-surface">
+                                <span className="font-medium">Detected:</span> {c.detected}
+                              </p>
+                              <p className="font-body text-[12px] text-dark-on-surface-variant">
+                                <span className="font-medium text-dark-on-surface">Action:</span> {c.actionTaken}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="font-body text-[12px] text-dark-on-surface-variant">
+                          No routing mismatches, duplicate records, or unit issues required automatic correction for this query.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </section>
               )}
-            </section>
-          </div>
 
           {/* Interactive Recharts Visualisations */}
           {result.charts.length > 0 && (
@@ -801,7 +817,7 @@ export function UniversalResearchView({
             result.tables.map((tbl) => (
               <section
                 key={tbl.id}
-                className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-5"
+                className="flex flex-col gap-3 border-t border-dark-outline-variant pt-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -824,7 +840,7 @@ export function UniversalResearchView({
                           rows: tbl.rows,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 rounded-md border border-dark-outline-variant bg-dark-surface-container px-2.5 py-1.5 font-label text-[11px] text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface"
+                      className="inline-flex items-center gap-1.5 border border-dark-outline-variant bg-dark-surface-container-low px-2.5 py-1.5 font-label text-[11px] text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface"
                     >
                       <Database className="h-3.5 w-3.5" />
                       <span>Save Dataset</span>
@@ -832,14 +848,14 @@ export function UniversalResearchView({
                     <button
                       type="button"
                       onClick={() => exportRowsToCsv(tbl.id, tbl.columns, tbl.rows)}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-dark-outline-variant bg-dark-surface-container px-2.5 py-1.5 font-label text-[11px] text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface"
+                      className="inline-flex items-center gap-1.5 border border-dark-outline-variant bg-dark-surface-container-low px-2.5 py-1.5 font-label text-[11px] text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-on-surface"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>CSV</span>
                     </button>
                   </div>
                 </div>
-                <div className="max-h-[340px] overflow-auto rounded-lg border border-dark-outline-variant">
+                <div className="max-h-[340px] overflow-auto border border-dark-outline-variant">
                   <table className="w-full border-collapse text-left font-mono text-[12px] tabular-nums">
                     <thead className="sticky top-0 bg-dark-surface-container text-dark-on-surface-variant">
                       <tr>
@@ -875,8 +891,8 @@ export function UniversalResearchView({
               </section>
             ))}
 
-          {/* Live Peer-Reviewed References */}
-          <section className="flex flex-col gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-6">
+          {/* Live Peer-Reviewed References (Selective White Editorial Paper Cards) */}
+          <section className="flex flex-col gap-4 border-t border-dark-outline-variant pt-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
                 References & Citations ({result.papers.length})
@@ -902,7 +918,7 @@ export function UniversalResearchView({
                   return (
                     <article
                       key={paper.id}
-                      className="flex flex-col justify-between gap-2 rounded-xl border border-paper-rule bg-paper-surface p-4 text-paper-ink"
+                      className="flex flex-col justify-between gap-2 rounded-sm border border-paper-rule bg-paper-surface p-4 text-paper-ink shadow-xs"
                     >
                       <div className="flex flex-col gap-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -978,8 +994,8 @@ export function UniversalResearchView({
           </section>
 
           {/* Methodology, Limitations & Related Research */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <section className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-6">
+          <div className="grid grid-cols-1 gap-8 border-t border-dark-outline-variant pt-7 lg:grid-cols-2">
+            <section className="flex flex-col gap-3">
               <h2 className="font-title text-[16px] font-semibold text-dark-on-surface">
                 Methodology & Limitations
               </h2>
@@ -998,7 +1014,7 @@ export function UniversalResearchView({
               )}
             </section>
 
-            <section className="flex flex-col gap-3 rounded-xl border border-dark-outline-variant bg-dark-surface-container-low p-6">
+            <section className="flex flex-col gap-3 lg:border-l lg:border-dark-outline-variant lg:pl-8">
               <h2 className="font-title text-[16px] font-semibold text-dark-on-surface">
                 Related Research Directions
               </h2>
@@ -1007,7 +1023,7 @@ export function UniversalResearchView({
                   Submit a refined follow-up query above to explore adjacent evidence.
                 </p>
               ) : (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col divide-y divide-dark-outline-variant border-y border-dark-outline-variant">
                   {result.relatedQuestions.map((rq, i) => (
                     <button
                       key={i}
@@ -1016,7 +1032,7 @@ export function UniversalResearchView({
                         setDraftQuery(rq);
                         onRunQuery(rq);
                       }}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-dark-outline-variant bg-dark-surface-container px-3.5 py-2.5 text-left font-body text-[13px] text-dark-on-surface-variant transition-colors hover:border-dark-primary hover:text-dark-on-surface"
+                      className="flex items-center justify-between gap-2 px-1 py-3 text-left font-body text-[13px] text-dark-on-surface-variant transition-colors hover:bg-dark-surface-container-low/60 hover:text-dark-on-surface"
                     >
                       <span>{rq}</span>
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 text-dark-primary" />

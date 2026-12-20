@@ -203,7 +203,11 @@ export function auditAndCorrectRouting(params: {
       q
     );
   const isBiologyPrimary =
-    disc.includes('biology') || disc.includes('genetics') || disc.includes('molecular');
+    disc.includes('biology') ||
+    disc.includes('genetics') ||
+    disc.includes('molecular') ||
+    disc.includes('neuroscience') ||
+    disc.includes('microbiology');
 
   if (isBiologyPrimary && corrected.nasaExoplanets && !mentionsSpaceExplicitly) {
     corrected.nasaExoplanets = false;
@@ -219,13 +223,33 @@ export function auditAndCorrectRouting(params: {
     });
   }
 
+  const isPhysicsOrMaterialsPrimary =
+    disc.includes('physics') || disc.includes('materials') || disc.includes('engineering');
+  const mentionsClimateExplicitly =
+    /\b(climate|weather|rainfall|precipitation|monsoon|drought|warming|era5|atmosphere|ocean heat|sea level|arctic|svalbard|el nino)\b/i.test(
+      q
+    );
+  if (isPhysicsOrMaterialsPrimary && corrected.openMeteo && !mentionsClimateExplicitly) {
+    corrected.openMeteo = false;
+    corrections.push({
+      id: 'route-phys-meteo-fix',
+      category: 'routing',
+      severity: 'corrected',
+      detected: `Physics/materials inquiry ("${params.primaryDiscipline}") was queued for Open-Meteo ERA5 climate archive.`,
+      actionTaken:
+        'Disabled Open-Meteo ERA5 so condensed-matter or engineering temperature terms are not plotted as Earth weather records.',
+      originalValue: 'open_meteo=true',
+      correctedValue: 'open_meteo=false',
+    });
+  }
+
   if (isBiologyPrimary && !corrected.pubmed && !corrected.europePmc) {
     corrected.pubmed = true;
     corrections.push({
       id: 'route-bio-pubmed-fix',
       category: 'routing',
       severity: 'corrected',
-      detected: 'Biology/genetics inquiry had no life-science repository enabled.',
+      detected: 'Life-science inquiry had no biomedical repository enabled.',
       actionTaken: 'Re-enabled PubMed / NCBI to ensure domain-relevant literature retrieval.',
     });
   }

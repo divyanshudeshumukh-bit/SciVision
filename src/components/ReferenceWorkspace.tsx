@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
   Bookmark,
@@ -38,6 +38,15 @@ export function ReferenceWorkspace({
   const [hasSearched, setHasSearched] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const requestIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   const handleSearch = async (e?: FormEvent, presetQuery?: string) => {
     e?.preventDefault();
@@ -45,17 +54,25 @@ export function ReferenceWorkspace({
     if (effective.length < 2) return;
     if (presetQuery) setQuery(presetQuery);
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     const requestId = ++requestIdRef.current;
     setLoading(true);
     setError(null);
     setHasSearched(true);
     try {
-      const res = await searchLiveReferences(effective, externalFastApiUrl);
+      const res = await searchLiveReferences(effective, externalFastApiUrl, controller.signal);
       if (requestId !== requestIdRef.current) return;
       setPapers(res.papers);
       setStatuses(res.providerStatuses);
     } catch (err) {
-      if (requestId !== requestIdRef.current) return;
+      if (
+        requestId !== requestIdRef.current ||
+        (err instanceof DOMException && err.name === 'AbortError')
+      ) {
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Reference search failed.');
       setPapers([]);
     } finally {
@@ -73,7 +90,8 @@ export function ReferenceWorkspace({
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1800);
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedKey(null), 1800);
     } catch {
       // ignore
     }
