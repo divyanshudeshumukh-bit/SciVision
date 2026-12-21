@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import {
   Area,
   AreaChart,
   Bar,
   BarChart,
+  Brush,
   CartesianGrid,
   Legend,
   Line,
@@ -23,6 +25,7 @@ interface DynamicChartCardProps {
   height?: number;
   isSaved?: boolean;
   onSave?: (chart: DynamicChartSpec) => void;
+  onInspectPoint?: (point: Record<string, string | number | null>, chartId: string) => void;
 }
 
 const TOOLTIP_STYLE = {
@@ -39,8 +42,39 @@ export function DynamicChartCard({
   height = 290,
   isSaved = false,
   onSave,
+  onInspectPoint,
 }: DynamicChartCardProps) {
+  const [hiddenKeys, setHiddenKeys] = useState<Set<string>>(() => new Set());
   const hasData = Array.isArray(chart.data) && chart.data.length > 0;
+  const showBrush = hasData && chart.data.length > 14 && chart.kind !== 'scatter';
+
+  const toggleSeries = (dataKey: string) => {
+    setHiddenKeys((prev) => {
+      const next = new Set(prev);
+      if (next.has(dataKey)) {
+        next.delete(dataKey);
+      } else if (next.size < Math.max(1, chart.series.length - 1)) {
+        next.add(dataKey);
+      }
+      return next;
+    });
+  };
+
+  const handleLegendClick = (entry: unknown) => {
+    const e = entry as { dataKey?: string } | undefined;
+    if (e?.dataKey && typeof e.dataKey === 'string') {
+      toggleSeries(e.dataKey);
+    }
+  };
+
+  const handleChartClick = (state: unknown) => {
+    if (!onInspectPoint) return;
+    const s = state as {
+      activePayload?: Array<{ payload?: Record<string, string | number | null> }>;
+    } | null;
+    const row = s?.activePayload?.[0]?.payload;
+    if (row) onInspectPoint(row, chart.id);
+  };
 
   const handleExport = () => {
     if (!hasData) return;
@@ -56,9 +90,16 @@ export function DynamicChartCard({
     <section className="flex flex-col gap-3 border border-dark-outline-variant bg-dark-surface-container-low p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="font-title text-[15px] font-semibold text-dark-on-surface">
-            {chart.title}
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-title text-[15px] font-semibold text-dark-on-surface">
+              {chart.title}
+            </h3>
+            {chart.provenance && (
+              <span className="border border-dark-primary/30 bg-dark-primary-container/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-dark-primary">
+                {chart.provenance}
+              </span>
+            )}
+          </div>
           <p className="max-w-[68ch] font-body text-[12px] leading-relaxed text-dark-on-surface-variant">
             {chart.description}
           </p>
@@ -104,23 +145,31 @@ export function DynamicChartCard({
       ) : (
         <div
           className="w-full border-t border-dark-outline-variant bg-dark-surface-container-lowest/55 pt-3 pr-1"
-          style={{ height }}
+          style={{ height: showBrush ? height + 28 : height }}
         >
           <ResponsiveContainer width="100%" height="100%">
             {chart.kind === 'line' ? (
-              <LineChart data={chart.data} margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+              <LineChart
+                data={chart.data}
+                margin={{ top: 10, right: 18, left: 6, bottom: showBrush ? 8 : 20 }}
+                onClick={handleChartClick}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
                 <XAxis
                   dataKey={chart.xKey}
                   stroke="#64748B"
                   tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
-                  label={{
-                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
-                    position: 'insideBottom',
-                    offset: -12,
-                    fill: '#94A3B8',
-                    fontSize: 11,
-                  }}
+                  label={
+                    showBrush
+                      ? undefined
+                      : {
+                          value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                          position: 'insideBottom',
+                          offset: -12,
+                          fill: '#94A3B8',
+                          fontSize: 11,
+                        }
+                  }
                 />
                 <YAxis
                   stroke="#64748B"
@@ -134,7 +183,10 @@ export function DynamicChartCard({
                   }}
                 />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                <Legend
+                  wrapperStyle={{ fontSize: '12px', paddingTop: '6px', cursor: 'pointer' }}
+                  onClick={handleLegendClick}
+                />
                 {chart.series.map((s) => (
                   <Line
                     key={s.key}
@@ -143,26 +195,44 @@ export function DynamicChartCard({
                     name={s.label}
                     stroke={s.color}
                     strokeWidth={2}
-                    dot={{ r: 2.5 }}
+                    dot={chart.data.length <= 24 ? { r: 2.5 } : false}
                     activeDot={{ r: 5 }}
                     connectNulls
+                    hide={hiddenKeys.has(s.key)}
                   />
                 ))}
+                {showBrush && (
+                  <Brush
+                    dataKey={chart.xKey}
+                    height={22}
+                    stroke="#22D3EE"
+                    fill="#081224"
+                    travellerWidth={8}
+                  />
+                )}
               </LineChart>
             ) : chart.kind === 'area' ? (
-              <AreaChart data={chart.data} margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+              <AreaChart
+                data={chart.data}
+                margin={{ top: 10, right: 18, left: 6, bottom: showBrush ? 8 : 20 }}
+                onClick={handleChartClick}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
                 <XAxis
                   dataKey={chart.xKey}
                   stroke="#64748B"
                   tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
-                  label={{
-                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
-                    position: 'insideBottom',
-                    offset: -12,
-                    fill: '#94A3B8',
-                    fontSize: 11,
-                  }}
+                  label={
+                    showBrush
+                      ? undefined
+                      : {
+                          value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                          position: 'insideBottom',
+                          offset: -12,
+                          fill: '#94A3B8',
+                          fontSize: 11,
+                        }
+                  }
                 />
                 <YAxis
                   stroke="#64748B"
@@ -176,7 +246,10 @@ export function DynamicChartCard({
                   }}
                 />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                <Legend
+                  wrapperStyle={{ fontSize: '12px', paddingTop: '6px', cursor: 'pointer' }}
+                  onClick={handleLegendClick}
+                />
                 {chart.series.map((s) => (
                   <Area
                     key={s.key}
@@ -188,8 +261,18 @@ export function DynamicChartCard({
                     fillOpacity={0.14}
                     strokeWidth={2}
                     connectNulls
+                    hide={hiddenKeys.has(s.key)}
                   />
                 ))}
+                {showBrush && (
+                  <Brush
+                    dataKey={chart.xKey}
+                    height={22}
+                    stroke="#22D3EE"
+                    fill="#081224"
+                    travellerWidth={8}
+                  />
+                )}
               </AreaChart>
             ) : chart.kind === 'scatter' ? (
               <ScatterChart margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
@@ -239,22 +322,35 @@ export function DynamicChartCard({
                   data={chart.data}
                   fill={chart.series[0]?.color || '#22D3EE'}
                   fillOpacity={0.82}
+                  onClick={(point) => {
+                    if (onInspectPoint && point?.payload) {
+                      onInspectPoint(point.payload as Record<string, string | number | null>, chart.id);
+                    }
+                  }}
                 />
               </ScatterChart>
             ) : (
-              <BarChart data={chart.data} margin={{ top: 10, right: 18, left: 6, bottom: 20 }}>
+              <BarChart
+                data={chart.data}
+                margin={{ top: 10, right: 18, left: 6, bottom: showBrush ? 8 : 20 }}
+                onClick={handleChartClick}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />
                 <XAxis
                   dataKey={chart.xKey}
                   stroke="#64748B"
                   tick={{ fill: '#94A3B8', fontSize: 11, fontFamily: 'Source Code Pro, monospace' }}
-                  label={{
-                    value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
-                    position: 'insideBottom',
-                    offset: -12,
-                    fill: '#94A3B8',
-                    fontSize: 11,
-                  }}
+                  label={
+                    showBrush
+                      ? undefined
+                      : {
+                          value: `${chart.xLabel}${chart.xUnit ? ` (${chart.xUnit})` : ''}`,
+                          position: 'insideBottom',
+                          offset: -12,
+                          fill: '#94A3B8',
+                          fontSize: 11,
+                        }
+                  }
                 />
                 <YAxis
                   stroke="#64748B"
@@ -269,7 +365,10 @@ export function DynamicChartCard({
                   }}
                 />
                 <Tooltip contentStyle={TOOLTIP_STYLE} />
-                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                <Legend
+                  wrapperStyle={{ fontSize: '12px', paddingTop: '6px', cursor: 'pointer' }}
+                  onClick={handleLegendClick}
+                />
                 {chart.series.map((s) => (
                   <Bar
                     key={s.key}
@@ -277,8 +376,18 @@ export function DynamicChartCard({
                     name={s.label}
                     fill={s.color}
                     radius={[4, 4, 0, 0]}
+                    hide={hiddenKeys.has(s.key)}
                   />
                 ))}
+                {showBrush && (
+                  <Brush
+                    dataKey={chart.xKey}
+                    height={22}
+                    stroke="#22D3EE"
+                    fill="#081224"
+                    travellerWidth={8}
+                  />
+                )}
               </BarChart>
             )}
           </ResponsiveContainer>
@@ -286,9 +395,16 @@ export function DynamicChartCard({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-dark-outline-variant/60 pt-2.5 text-[11px] text-dark-on-surface-variant">
-        <span className="font-mono">Source: {chart.source}</span>
+        <span className="font-mono">
+          Source: {chart.source}
+          {chart.dateRange ? ` · ${chart.dateRange}` : ''}
+        </span>
         <span className="font-mono tabular-nums">
-          {hasData ? `${chart.data.length} observations` : 'No points'}
+          {hasData
+            ? `${chart.data.length} observations${
+                chart.series.length > 1 ? ' · click legend to toggle' : ''
+              }${onInspectPoint ? ' · click point to inspect' : ''}`
+            : 'No points'}
         </span>
       </div>
     </section>

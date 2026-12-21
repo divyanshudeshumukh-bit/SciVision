@@ -12,7 +12,12 @@ import {
   RotateCcw,
   SlidersHorizontal,
 } from 'lucide-react';
-import type { GlobalGridSample, RadarFrame, RadarMetadata } from '../types/scivision';
+import type {
+  GlobalGridSample,
+  RadarFrame,
+  RadarMetadata,
+  TerrainProfileResponse,
+} from '../types/scivision';
 import {
   CLIMATE_LAYERS,
   buildRadarTileUrl,
@@ -32,6 +37,7 @@ interface EarthClimateGlobeProps {
   globalGrid: GlobalGridSample[];
   globalGridValidTime: string | null;
   radar: RadarMetadata | null;
+  irFrames?: RadarFrame[];
   radarFrameIndex: number;
   onChangeRadarFrameIndex: (idx: number) => void;
   radarPlaying: boolean;
@@ -39,6 +45,9 @@ interface EarthClimateGlobeProps {
   selectedLat: number;
   selectedLon: number;
   selectedLocationLabel: string;
+  liveTempC?: number | null;
+  terrain?: TerrainProfileResponse | null;
+  autoFlyTrigger?: string;
   onSelectLocation: (lat: number, lon: number) => void;
 }
 
@@ -167,7 +176,7 @@ function createBaseEarthCanvas(width: number, height: number): HTMLCanvasElement
 function paintGridOverlay(
   canvas: HTMLCanvasElement,
   samples: GlobalGridSample[],
-  layer: Exclude<ClimateLayerId, 'base' | 'radar'>
+  layer: Exclude<ClimateLayerId, 'base' | 'radar' | 'ir'>
 ) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -206,6 +215,7 @@ async function paintRadarOverlay(
   canvas: HTMLCanvasElement,
   radar: RadarMetadata,
   frame: RadarFrame,
+  colorSchemeOverride: number | null,
   isCancelled: () => boolean
 ): Promise<boolean> {
   const ctx = canvas.getContext('2d');
@@ -214,10 +224,11 @@ async function paintRadarOverlay(
 
   const z = 2;
   const n = 4; // 4×4 Web Mercator tiles covering the planet
+  const scheme = colorSchemeOverride ?? radar.colorScheme;
   const promises: Array<Promise<{ img: HTMLImageElement; tx: number; ty: number } | null>> = [];
   for (let ty = 0; ty < n; ty++) {
     for (let tx = 0; tx < n; tx++) {
-      const url = buildRadarTileUrl(radar.host, frame, z, tx, ty, 256, radar.colorScheme);
+      const url = buildRadarTileUrl(radar.host, frame, z, tx, ty, 256, scheme);
       promises.push(
         new Promise((resolve) => {
           const im = new Image();
@@ -259,6 +270,7 @@ export function EarthClimateGlobe({
   globalGrid,
   globalGridValidTime,
   radar,
+  irFrames = [],
   radarFrameIndex,
   onChangeRadarFrameIndex,
   radarPlaying,
@@ -266,10 +278,14 @@ export function EarthClimateGlobe({
   selectedLat,
   selectedLon,
   selectedLocationLabel,
+  liveTempC,
+  terrain,
+  autoFlyTrigger,
   onSelectLocation,
 }: EarthClimateGlobeProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
+  const labelRef = useRef<HTMLDivElement | null>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
   const [mode2D, setMode2D] = useState(false);
   const [quality, setQuality] = useState<'standard' | 'low'>('standard');
@@ -277,6 +293,7 @@ export function EarthClimateGlobe({
   const [hudExpanded, setHudExpanded] = useState(true);
   const [autoRotate, setAutoRotate] = useState(false);
   const [radarStatusNote, setRadarStatusNote] = useState<string | null>(null);
+  const lastFlyKeyRef = useRef<string>('');
 
   const onSelectLocationRef = useRef(onSelectLocation);
   onSelectLocationRef.current = onSelectLocation;
@@ -287,6 +304,7 @@ export function EarthClimateGlobe({
     overlayMesh: THREE.Mesh;
     windInstanced: THREE.InstancedMesh;
     pinGroup: THREE.Group;
+    reliefRing: THREE.Mesh;
     controls: OrbitControls;
     requestRender: () => void;
     camera: THREE.PerspectiveCamera;
@@ -512,9 +530,21 @@ export function EarthClimateGlobe({
       roughness: 0.2,
       metalness: 0.2,
     });
+    const reliefRingGeo = new THREE.RingGeometry(0.088, 0.112, 32);
+    const reliefRingMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+    const reliefRing = new THREE.Mesh(reliefRingGeo, reliefRingMat);
+    reliefRing.rotation.x = Math.PI / 2;
+    reliefRing.position.y = 0.004;
+
     const pinBead = new THREE.Mesh(beadGeo, beadMat);
     pinBead.position.y = 0.17;
-    pinGroup.add(pinRing, pinStem, pinBead);
+    pinGroup.add(pinRing, reliefRing, pinStem, pinBead);
     pinGroup.renderOrder = 4;
     scene.add(pinGroup);
 
@@ -592,6 +622,24 @@ export function EarthClimateGlobe({
         }
         renderer.render(scene, camera);
 
+        // Project 3D pin tip to screen space for the floating HTML location label (zero React rerenders)
+        const labelEl = labelRef.current;
+        if (labelEl) {
+          _vec3B.set(0, 0.24, 0).applyMatrix4(pinGroup.matrixWorld);
+          _vec3C.copy(pinGroup.position).normalize(); // surface normal
+          _vec3D.copy(camera.position).sub(pinGroup.position).normalize(); // to camera
+          const facing = _vec3C.dot(_vec3D);
+          if (facing > 0.08) {
+            _vec3B.project(camera);
+            const sx = (_vec3B.x * 0.5 + 0.5) * mount.clientWidth;
+            const sy = (-_vec3B.y * 0.5 + 0.5) * mount.clientHeight;
+            labelEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+            labelEl.style.opacity = '1';
+          } else {
+            labelEl.style.opacity = '0';
+          }
+        }
+
         const done = () => {
           renderBusy = false;
           if (renderDirty || controls.autoRotate) requestRender();
@@ -658,6 +706,7 @@ export function EarthClimateGlobe({
       overlayMesh,
       windInstanced,
       pinGroup,
+      reliefRing,
       controls,
       requestRender,
       camera,
@@ -694,6 +743,8 @@ export function EarthClimateGlobe({
       arrowMat.dispose();
       ringGeo.dispose();
       ringMat.dispose();
+      reliefRingGeo.dispose();
+      reliefRingMat.dispose();
       stemGeo.dispose();
       stemMat.dispose();
       beadGeo.dispose();
@@ -711,7 +762,7 @@ export function EarthClimateGlobe({
     s.requestRender();
   }, [autoRotate]);
 
-  // Update selected location marker & gently orient camera toward it if clicked outside globe
+  // Update selected location marker + smooth damped auto fly-to on search/selection change
   useEffect(() => {
     const s = sceneRefs.current;
     if (!s) return;
@@ -720,8 +771,50 @@ export function EarthClimateGlobe({
     _vec3A.set(x, y, z).normalize();
     _quat.setFromUnitVectors(_up, _vec3A);
     s.pinGroup.quaternion.copy(_quat);
+    s.pinGroup.updateMatrixWorld(true);
+
+    const flyKey = `${selectedLat.toFixed(3)},${selectedLon.toFixed(3)}|${autoFlyTrigger ?? ''}`;
+    if (flyKey !== lastFlyKeyRef.current) {
+      lastFlyKeyRef.current = flyKey;
+      const [cx, cy, cz] = latLonToVector3(selectedLat, selectedLon, 4.35);
+      if (s.isSoftwareGl) {
+        s.camera.position.set(cx, cy, cz);
+        s.targetCamPos = null;
+      } else {
+        s.targetCamPos = new THREE.Vector3(cx, cy, cz);
+      }
+      s.controls.target.set(0, 0, 0);
+    }
+
     s.requestRender();
-  }, [selectedLat, selectedLon, mode2D, webglError, quality]);
+  }, [selectedLat, selectedLon, autoFlyTrigger, mode2D, webglError, quality]);
+
+  // Scale & tint surrounding terrain relief ring based on Open-Meteo DEM grid
+  useEffect(() => {
+    const s = sceneRefs.current;
+    if (!s) return;
+    const relief = terrain?.reliefM ?? null;
+    const mat = s.reliefRing.material as THREE.MeshBasicMaterial;
+    if (relief === null || !Number.isFinite(relief)) {
+      s.reliefRing.scale.set(1, 1, 1);
+      mat.color.setHex(0x38bdf8);
+      mat.opacity = 0.25;
+    } else if (relief >= 1500) {
+      const scale = Math.min(2.2, 1.35 + relief / 5000);
+      s.reliefRing.scale.set(scale, scale, 1);
+      mat.color.setHex(0xf59e0b);
+      mat.opacity = 0.72;
+    } else if (relief >= 500) {
+      s.reliefRing.scale.set(1.25, 1.25, 1);
+      mat.color.setHex(0x2dd4bf);
+      mat.opacity = 0.55;
+    } else {
+      s.reliefRing.scale.set(1, 1, 1);
+      mat.color.setHex(0x22d3ee);
+      mat.opacity = 0.35;
+    }
+    s.requestRender();
+  }, [terrain, mode2D, webglError, quality]);
 
   // Layer-only updates (never rebuilds the Earth scene!)
   useEffect(() => {
@@ -746,7 +839,7 @@ export function EarthClimateGlobe({
         return;
       }
       setRadarStatusNote('Loading radar tiles…');
-      void paintRadarOverlay(s.overlayCanvas, radar, currentRadarFrame, () => cancelled).then(
+      void paintRadarOverlay(s.overlayCanvas, radar, currentRadarFrame, null, () => cancelled).then(
         (ok) => {
           if (cancelled || !sceneRefs.current) return;
           sceneRefs.current.overlayTexture.needsUpdate = true;
@@ -757,6 +850,32 @@ export function EarthClimateGlobe({
           sceneRefs.current.requestRender();
         }
       );
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (activeLayer === 'ir') {
+      s.windInstanced.count = 0;
+      const latestIr = irFrames[irFrames.length - 1] ?? null;
+      if (!radar || !latestIr) {
+        s.overlayMesh.visible = false;
+        setRadarStatusNote(
+          'RainViewer returned 0 global IR satellite frames on the current public feed. See the IMD INSAT panel below.'
+        );
+        s.requestRender();
+        return;
+      }
+      setRadarStatusNote('Loading infrared satellite tiles…');
+      void paintRadarOverlay(s.overlayCanvas, radar, latestIr, 0, () => cancelled).then((ok) => {
+        if (cancelled || !sceneRefs.current) return;
+        sceneRefs.current.overlayTexture.needsUpdate = true;
+        sceneRefs.current.overlayMesh.visible = ok;
+        setRadarStatusNote(
+          ok ? null : 'Infrared satellite tiles could not be loaded from RainViewer.'
+        );
+        sceneRefs.current.requestRender();
+      });
       return () => {
         cancelled = true;
       };
@@ -807,7 +926,7 @@ export function EarthClimateGlobe({
     return () => {
       cancelled = true;
     };
-  }, [activeLayer, globalGrid, radar, currentRadarFrame, mode2D, webglError, quality]);
+  }, [activeLayer, globalGrid, radar, currentRadarFrame, irFrames, mode2D, webglError, quality]);
 
   const handleResetCamera = () => {
     const s = sceneRefs.current;
@@ -851,10 +970,20 @@ export function EarthClimateGlobe({
               ? currentRadarFrame
                 ? `Frame ${formatUtcShort(currentRadarFrame.isoTime)} (${currentRadarFrame.kind})`
                 : 'No live radar frame available'
+              : activeLayer === 'ir'
+              ? irFrames.length > 0
+                ? `IR frame ${formatUtcShort(irFrames[irFrames.length - 1].isoTime)}`
+                : '0 public IR frames currently returned'
               : activeLayer === 'base'
               ? 'Natural Earth 1:110m vector boundaries'
-              : `Model grid valid: ${formatUtcShort(globalGridValidTime)} · ${globalGrid.length} points`}
+              : `Model grid valid: ${formatUtcShort(globalGridValidTime)} · ${globalGrid.length} pts`}
           </div>
+          {terrain && terrain.centerElevationM !== null && (
+            <div className="mt-1 border-t border-dark-outline-variant/60 pt-1 font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+              DEM: {Math.round(terrain.centerElevationM)} m
+              {terrain.reliefM !== null ? ` · Relief ${Math.round(terrain.reliefM)} m (±${terrain.radiusDeg}°)` : ''}
+            </div>
+          )}
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-dark-outline-variant bg-[#060911]/90 p-1">
@@ -938,19 +1067,36 @@ export function EarthClimateGlobe({
             globalGrid={globalGrid}
             radar={radar}
             radarFrame={currentRadarFrame}
+            irFrames={irFrames}
             selectedLat={selectedLat}
             selectedLon={selectedLon}
+            selectedLocationLabel={selectedLocationLabel}
+            liveTempC={liveTempC}
             onSelectLocation={onSelectLocation}
-            reason={webglError ?? 'Switched to 2D view'}
+            reason={webglError ?? 'Flat map projection active'}
           />
         </div>
       ) : (
-        <div
-          ref={canvasMountRef}
-          role="application"
-          aria-label={`Interactive 3D Earth climate globe showing ${layerMeta.label}. Use the 2D toggle for an accessible flat projection or search locations above.`}
-          className="h-full w-full cursor-grab active:cursor-grabbing"
-        />
+        <div className="relative h-full w-full">
+          <div
+            ref={canvasMountRef}
+            role="application"
+            aria-label={`Interactive 3D Earth climate globe showing ${layerMeta.label}. Use the 2D toggle for an accessible flat projection or search locations above.`}
+            className="h-full w-full cursor-grab active:cursor-grabbing"
+          />
+          <div
+            ref={labelRef}
+            style={{ opacity: 0, left: 0, top: 0 }}
+            className="pointer-events-none absolute z-10 whitespace-nowrap rounded border border-dark-primary/50 bg-[#060911]/92 px-2 py-1 font-mono text-[11px] text-dark-on-surface transition-opacity duration-150"
+          >
+            <span className="font-semibold">{selectedLocationLabel}</span>
+            {typeof liveTempC === 'number' && Number.isFinite(liveTempC) && (
+              <span className="ml-1.5 text-dark-primary tabular-nums">
+                {liveTempC.toFixed(1)}°C
+              </span>
+            )}
+          </div>
+        </div>
       )}
 
       {/* Subtle status overlay for radar loading/empty state */}
@@ -1042,9 +1188,11 @@ export function EarthClimateGlobe({
               </div>
             )}
 
-            {/* Caveat line */}
+            {/* Coverage, resolution & caveat line */}
             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-dark-on-surface-variant">
-              <span>{layerMeta.caveat}</span>
+              <span>
+                {layerMeta.coverage} · {layerMeta.resolution} · {layerMeta.caveat}
+              </span>
               <span className="font-mono tabular-nums text-dark-on-surface-variant/80">
                 Pin: {selectedLat.toFixed(2)}°, {selectedLon.toFixed(2)}° · Drag to rotate · Click globe to sample
               </span>

@@ -15,8 +15,11 @@ interface EarthFallback2DProps {
   globalGrid: GlobalGridSample[];
   radar: RadarMetadata | null;
   radarFrame: RadarFrame | null;
+  irFrames?: RadarFrame[];
   selectedLat: number;
   selectedLon: number;
+  selectedLocationLabel?: string;
+  liveTempC?: number | null;
   onSelectLocation: (lat: number, lon: number) => void;
   reason?: string;
 }
@@ -71,8 +74,11 @@ export function EarthFallback2D({
   globalGrid,
   radar,
   radarFrame,
+  irFrames = [],
   selectedLat,
   selectedLon,
+  selectedLocationLabel,
+  liveTempC,
   onSelectLocation,
   reason,
 }: EarthFallback2DProps) {
@@ -115,7 +121,12 @@ export function EarthFallback2D({
       drawCountries(ctx, w, h);
 
       // Data overlay
-      if (activeLayer !== 'base' && activeLayer !== 'radar' && globalGrid.length > 0) {
+      if (
+        activeLayer !== 'base' &&
+        activeLayer !== 'radar' &&
+        activeLayer !== 'ir' &&
+        globalGrid.length > 0
+      ) {
         const cellW = 12;
         const cellH = 8;
         const off = document.createElement('canvas');
@@ -161,13 +172,21 @@ export function EarthFallback2D({
         }
       }
 
-      if (activeLayer === 'radar' && radar && radarFrame) {
+      const activeTileFrame =
+        activeLayer === 'radar'
+          ? radarFrame
+          : activeLayer === 'ir'
+          ? irFrames[irFrames.length - 1] ?? null
+          : null;
+
+      if ((activeLayer === 'radar' || activeLayer === 'ir') && radar && activeTileFrame) {
         const z = 2;
         const n = 4;
+        const colorScheme = activeLayer === 'ir' ? 0 : radar.colorScheme;
         const tilePromises: Array<Promise<{ img: HTMLImageElement; x: number; y: number } | null>> = [];
         for (let ty = 0; ty < n; ty++) {
           for (let tx = 0; tx < n; tx++) {
-            const url = buildRadarTileUrl(radar.host, radarFrame, z, tx, ty, 256, radar.colorScheme);
+            const url = buildRadarTileUrl(radar.host, activeTileFrame, z, tx, ty, 256, colorScheme);
             tilePromises.push(
               new Promise((resolve) => {
                 const im = new Image();
@@ -199,7 +218,7 @@ export function EarthFallback2D({
       const mx = ((selectedLon + 180) / 360) * w;
       const my = ((90 - selectedLat) / 180) * h;
       ctx.beginPath();
-      ctx.arc(mx, my, 8, 0, Math.PI * 2);
+      ctx.arc(mx, my, 9, 0, Math.PI * 2);
       ctx.strokeStyle = '#22d3ee';
       ctx.lineWidth = 2;
       ctx.stroke();
@@ -207,13 +226,36 @@ export function EarthFallback2D({
       ctx.arc(mx, my, 3, 0, Math.PI * 2);
       ctx.fillStyle = '#f8fafc';
       ctx.fill();
+
+      // Crisp floating label pill
+      if (selectedLocationLabel) {
+        const tempPart =
+          typeof liveTempC === 'number' && Number.isFinite(liveTempC)
+            ? ` · ${liveTempC.toFixed(1)}°C`
+            : '';
+        const text = `${selectedLocationLabel}${tempPart}`;
+        ctx.font = '600 12px "Source Code Pro", monospace';
+        const metrics = ctx.measureText(text);
+        const padX = 8;
+        const boxW = metrics.width + padX * 2;
+        const boxH = 22;
+        const bx = mx + 14 + boxW > w - 8 ? mx - 14 - boxW : mx + 14;
+        const by = Math.max(8, Math.min(h - boxH - 8, my - boxH / 2));
+        ctx.fillStyle = 'rgba(6, 9, 17, 0.92)';
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, boxW, boxH);
+        ctx.strokeRect(bx, by, boxW, boxH);
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillText(text, bx + padX, by + 15);
+      }
     };
 
     void render();
     return () => {
       cancelled = true;
     };
-  }, [activeLayer, globalGrid, radar, radarFrame, selectedLat, selectedLon]);
+  }, [activeLayer, globalGrid, radar, radarFrame, irFrames, selectedLat, selectedLon, selectedLocationLabel, liveTempC]);
 
   const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -228,7 +270,7 @@ export function EarthFallback2D({
     <div className="relative flex h-full w-full flex-col items-center justify-center bg-[#060911] p-3">
       {reason && (
         <div className="mb-2 text-center font-mono text-[11px] text-amber-300/90">
-          2D Equirectangular Fallback — {reason}
+          2D Equirectangular Projection — {reason}
         </div>
       )}
       <canvas

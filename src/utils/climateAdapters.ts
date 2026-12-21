@@ -7,15 +7,18 @@ export type ClimateLayerId =
   | 'wind'
   | 'cloud'
   | 'precipitation'
-  | 'radar';
+  | 'radar'
+  | 'ir';
 
 export interface LayerMeta {
   id: ClimateLayerId;
   label: string;
   shortLabel: string;
   unit: string;
-  classification: 'Reference' | 'Model Estimate' | 'Radar Reflectivity';
+  classification: 'Reference' | 'Model Estimate' | 'Radar Reflectivity' | 'Satellite IR';
   provider: string;
+  coverage: string;
+  resolution: string;
   description: string;
   legendStops: Array<{ color: string; label: string }>;
   caveat: string;
@@ -29,6 +32,8 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     unit: '°C',
     classification: 'Model Estimate',
     provider: 'Open-Meteo NWP',
+    coverage: 'Global (64°N–50°S)',
+    resolution: '~30°×18° (84 pts)',
     description: 'Global 2-meter air temperature sampled at 84 real coordinates.',
     legendStops: [
       { color: '#1e3a8a', label: '-20°' },
@@ -46,6 +51,8 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     unit: '%',
     classification: 'Model Estimate',
     provider: 'Open-Meteo NWP',
+    coverage: 'Global (64°N–50°S)',
+    resolution: '~30°×18° (84 pts)',
     description: 'Near-surface relative humidity across the sampled global grid.',
     legendStops: [
       { color: '#92400e', label: '10%' },
@@ -63,6 +70,8 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     unit: 'km/h',
     classification: 'Model Estimate',
     provider: 'Open-Meteo NWP',
+    coverage: 'Global (64°N–50°S)',
+    resolution: '~30°×18° (84 pts)',
     description: '10-meter wind magnitude with directional arrows pointing downwind.',
     legendStops: [
       { color: '#334155', label: '0' },
@@ -80,6 +89,8 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     unit: '%',
     classification: 'Model Estimate',
     provider: 'Open-Meteo NWP',
+    coverage: 'Global (64°N–50°S)',
+    resolution: '~30°×18° (84 pts)',
     description: 'Numerical weather model cloud fraction (distinct from satellite imagery).',
     legendStops: [
       { color: 'rgba(226,232,240,0.08)', label: '0%' },
@@ -96,6 +107,8 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     unit: 'mm',
     classification: 'Model Estimate',
     provider: 'Open-Meteo NWP',
+    coverage: 'Global (64°N–50°S)',
+    resolution: '~30°×18° (84 pts)',
     description: 'Current ~15-minute model-estimated precipitation rate.',
     legendStops: [
       { color: 'rgba(34,211,238,0.08)', label: '0' },
@@ -113,6 +126,8 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     unit: 'dBZ',
     classification: 'Radar Reflectivity',
     provider: 'RainViewer',
+    coverage: 'Network-covered land regions',
+    resolution: '256 px Mercator tile mosaic',
     description: 'Live composite weather-radar tiles projected onto the globe.',
     legendStops: [
       { color: '#0ea5e9', label: 'Light' },
@@ -124,12 +139,32 @@ export const CLIMATE_LAYERS: LayerMeta[] = [
     caveat: 'Best-effort public radar mosaic (not calibrated rainfall volume). Uncovered oceans appear clear.',
   },
   {
+    id: 'ir',
+    label: 'Satellite Thermal IR',
+    shortLabel: 'IR',
+    unit: 'BT',
+    classification: 'Satellite IR',
+    provider: 'RainViewer IR Feed',
+    coverage: 'Global infrared composite (when available)',
+    resolution: '256 px Mercator tile mosaic',
+    description: 'Global thermal infrared cloud-top mosaic from RainViewer public satellite feed.',
+    legendStops: [
+      { color: '#1e293b', label: 'Warm/Clear' },
+      { color: '#64748b', label: 'Low Cloud' },
+      { color: '#cbd5e1', label: 'Mid Cloud' },
+      { color: '#f8fafc', label: 'Cold Top' },
+    ],
+    caveat: 'RainViewer public feed may return 0 IR frames periodically; see IMD INSAT panel below for South Asia IR observations.',
+  },
+  {
     id: 'base',
     label: 'Geographic Reference Globe',
     shortLabel: 'Base',
     unit: 'deg',
     classification: 'Reference',
     provider: 'Natural Earth (world-atlas)',
+    coverage: 'Global (90°N–90°S)',
+    resolution: '1:110m vector coastlines',
     description: 'Clean country boundaries and graticule without atmospheric overlay.',
     legendStops: [
       { color: '#0e7490', label: 'Coastline' },
@@ -161,7 +196,7 @@ function lerpRgb(
 }
 
 export function sampleValueColor(
-  layer: Exclude<ClimateLayerId, 'base' | 'radar'>,
+  layer: Exclude<ClimateLayerId, 'base' | 'radar' | 'ir'>,
   value: number
 ): [number, number, number, number] {
   if (layer === 'temperature') {
@@ -233,7 +268,7 @@ export function sampleValueColor(
 
 export function extractSampleMetric(
   sample: GlobalGridSample,
-  layer: Exclude<ClimateLayerId, 'base' | 'radar'>
+  layer: Exclude<ClimateLayerId, 'base' | 'radar' | 'ir'>
 ): number | null {
   switch (layer) {
     case 'temperature':
@@ -257,7 +292,7 @@ export function interpolateGridValue(
   lat: number,
   lon: number,
   samples: GlobalGridSample[],
-  layer: Exclude<ClimateLayerId, 'base' | 'radar'>
+  layer: Exclude<ClimateLayerId, 'base' | 'radar' | 'ir'>
 ): number | null {
   if (!samples.length) return null;
   let num = 0;

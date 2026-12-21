@@ -1,16 +1,20 @@
 import type {
   AppSettings,
+  ClimateClimatologyResponse,
+  ClimateExplanationResponse,
   ClimatePoint,
   ExoplanetRecord,
   GeoLocationResult,
   GlobalGridResponse,
   HealthResponse,
   LiveWeatherResponse,
+  LiveWeatherSnapshot,
   ProviderStatus,
   RadarResponse,
   ResearchResponse,
   SatelliteFeedResponse,
   ScientificPaper,
+  TerrainProfileResponse,
 } from '../types/scivision';
 
 function resolveBaseUrl(externalUrl?: string): string {
@@ -244,6 +248,88 @@ export async function fetchSatelliteFeed(
     timeoutMs: 18000,
     externalBaseUrl,
     signal,
+  });
+}
+
+export async function fetchClimateClimatology(
+  lat: number,
+  lon: number,
+  externalBaseUrl?: string,
+  signal?: AbortSignal
+): Promise<ClimateClimatologyResponse> {
+  return requestJson(
+    `/api/climate/climatology?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`,
+    {
+      method: 'GET',
+      timeoutMs: 20000,
+      externalBaseUrl,
+      signal,
+    }
+  );
+}
+
+export async function fetchClimateTerrain(
+  lat: number,
+  lon: number,
+  radiusDeg = 0.5,
+  externalBaseUrl?: string,
+  signal?: AbortSignal
+): Promise<TerrainProfileResponse> {
+  return requestJson(
+    `/api/climate/terrain?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(
+      lon
+    )}&radiusDeg=${encodeURIComponent(radiusDeg)}`,
+    {
+      method: 'GET',
+      timeoutMs: 15000,
+      externalBaseUrl,
+      signal,
+    }
+  );
+}
+
+export interface ClimateExplainPayload {
+  location: {
+    name: string;
+    country?: string;
+    admin1?: string;
+    latitude: number;
+    longitude: number;
+    elevation?: number | null;
+    timezone?: string;
+    kind?: 'city' | 'region' | 'landmark' | 'coordinates';
+  };
+  current?: LiveWeatherSnapshot | null;
+  climatology?: ClimateClimatologyResponse | null;
+  era5Summary?: {
+    startYear: number;
+    endYear: number;
+    pointCount: number;
+    meanTempC: number | null;
+    firstPeriodMeanTempC?: number | null;
+    lastPeriodMeanTempC?: number | null;
+    tempDeltaC?: number | null;
+    meanAnnualPrecipMm?: number | null;
+    warmestPeriod?: string | null;
+    warmestTempC?: number | null;
+    coolestPeriod?: string | null;
+    coolestTempC?: number | null;
+  } | null;
+  terrain?: TerrainProfileResponse | null;
+  activeCharts?: Array<{ id: string; title: string; source: string }>;
+}
+
+export async function fetchClimateExplanation(
+  payload: ClimateExplainPayload,
+  externalBaseUrl?: string,
+  signal?: AbortSignal
+): Promise<ClimateExplanationResponse> {
+  return requestJson('/api/climate/explain', {
+    method: 'POST',
+    timeoutMs: 30000,
+    externalBaseUrl,
+    signal,
+    body: JSON.stringify(payload),
   });
 }
 

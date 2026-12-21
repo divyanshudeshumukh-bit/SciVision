@@ -8,16 +8,23 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Cloud,
+  CloudRain,
   Copy,
   Database,
   Download,
+  Droplets,
   ExternalLink,
   FlaskConical,
+  Gauge,
   HelpCircle,
   Loader2,
+  MapPin,
   RefreshCw,
   Search,
   ShieldCheck,
+  Thermometer,
+  Wind,
   XCircle,
 } from 'lucide-react';
 import { ASSETS } from '../data/scienceData';
@@ -35,6 +42,7 @@ import type {
   ResearchStatus,
   SavedDatasetRecord,
   ScientificPaper,
+  WeatherResultEntry,
 } from '../types/scivision';
 import { DynamicChartCard } from './DynamicChartCard';
 import { ImageWithFallback } from './ImageWithFallback';
@@ -154,6 +162,185 @@ function deriveStatus(res: ResearchResponse): ResearchStatus {
   return 'NO_RELEVANT_DATA';
 }
 
+function formatBearing(deg: number | null | undefined): string {
+  if (typeof deg !== 'number' || !Number.isFinite(deg)) return '—';
+  const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+  return `${Math.round(deg)}° ${dirs[idx]}`;
+}
+
+function formatUtcTimestamp(iso: string | null | undefined): string {
+  if (!iso) return 'Unavailable';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+}
+
+function fmtNum(val: number | null | undefined, unit: string, digits = 1): string {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return '—';
+  return `${val.toFixed(digits)}${unit}`;
+}
+
+function WeatherConditionsCard({ entry }: { entry: WeatherResultEntry }) {
+  const { location, current, forecastSummary, requestedFocus } = entry;
+  const focusSet = new Set(requestedFocus.map((f) => f.toLowerCase()));
+  const highlight = (key: string) =>
+    focusSet.has(key) ? 'border-dark-primary/50 bg-dark-primary-container/10' : 'border-dark-outline-variant/70 bg-dark-surface-container-low/60';
+
+  return (
+    <article className="flex flex-col gap-5 border border-dark-outline-variant bg-dark-surface-container-low/70 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-dark-outline-variant pb-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-dark-primary">
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {location.name}
+              {location.region && location.region !== location.name ? `, ${location.region}` : ''} · {location.country}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-dark-on-surface-variant tabular-nums">
+            <span>
+              {location.latitude.toFixed(4)}°, {location.longitude.toFixed(4)}°
+            </span>
+            <span className="text-dark-outline">·</span>
+            <span>{location.timezone}</span>
+            {location.elevation !== null && (
+              <>
+                <span className="text-dark-outline">·</span>
+                <span>{Math.round(location.elevation)} m elev.</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-end gap-0.5 text-right">
+          <div className="flex items-baseline gap-1">
+            <Thermometer className="mr-1 h-5 w-5 self-center text-dark-primary" aria-hidden="true" />
+            <span className="font-mono text-[38px] font-semibold leading-none tabular-nums text-dark-on-surface">
+              {current?.temperature2mC !== null && current?.temperature2mC !== undefined
+                ? current.temperature2mC.toFixed(1)
+                : '—'}
+            </span>
+            <span className="font-mono text-[16px] text-dark-primary">°C</span>
+          </div>
+          {current?.apparentTemperatureC !== null && current?.apparentTemperatureC !== undefined && (
+            <span className="font-mono text-[11px] text-dark-on-surface-variant tabular-nums">
+              Feels like {current.apparentTemperatureC.toFixed(1)} °C
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Explicit Model Estimate Badge / Disclaimer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-warning/70 bg-warning/5 px-3 py-2 font-mono text-[10px] tracking-wide text-warning">
+        <span>
+          MODEL ESTIMATE · Valid {formatUtcTimestamp(current?.validTime)} · Open-Meteo NWP
+        </span>
+        <span className="text-dark-on-surface-variant">
+          Not a ground-station gauge reading
+        </span>
+      </div>
+
+      {/* Primary Weather Metrics Grid */}
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className={`flex flex-col gap-1 border p-3 ${highlight('humidity')}`}>
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-dark-on-surface-variant">
+            <Droplets className="h-3 w-3 text-dark-primary" aria-hidden="true" />
+            Humidity
+          </span>
+          <span className="font-mono text-[18px] font-semibold tabular-nums text-dark-on-surface">
+            {fmtNum(current?.relativeHumidityPct, '%', 0)}
+          </span>
+          <span className="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+            Dew pt {fmtNum(current?.dewPoint2mC, '°C', 1)}
+          </span>
+        </div>
+
+        <div className={`flex flex-col gap-1 border p-3 ${highlight('precipitation')}`}>
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-dark-on-surface-variant">
+            <CloudRain className="h-3 w-3 text-dark-primary" aria-hidden="true" />
+            Precipitation
+          </span>
+          <span className="font-mono text-[18px] font-semibold tabular-nums text-dark-on-surface">
+            {fmtNum(current?.precipitationMm, ' mm', 2)}
+          </span>
+          <span className="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+            Rain {fmtNum(current?.rainMm, ' mm', 2)}
+          </span>
+        </div>
+
+        <div className={`flex flex-col gap-1 border p-3 ${highlight('wind')}`}>
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-dark-on-surface-variant">
+            <Wind className="h-3 w-3 text-dark-primary" aria-hidden="true" />
+            Wind
+          </span>
+          <span className="font-mono text-[18px] font-semibold tabular-nums text-dark-on-surface">
+            {fmtNum(current?.windSpeedKmh, ' km/h', 1)}
+          </span>
+          <span className="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+            {formatBearing(current?.windDirectionDeg)}
+          </span>
+        </div>
+
+        <div className={`flex flex-col gap-1 border p-3 ${highlight('cloud_cover')}`}>
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-dark-on-surface-variant">
+            <Cloud className="h-3 w-3 text-dark-primary" aria-hidden="true" />
+            Cloud Cover
+          </span>
+          <span className="font-mono text-[18px] font-semibold tabular-nums text-dark-on-surface">
+            {fmtNum(current?.cloudCoverPct, '%', 0)}
+          </span>
+          <span className="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+            Gusts {fmtNum(current?.windGustsKmh, ' km/h', 1)}
+          </span>
+        </div>
+
+        <div className={`flex flex-col gap-1 border p-3 ${highlight('pressure')}`}>
+          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-dark-on-surface-variant">
+            <Gauge className="h-3 w-3 text-dark-primary" aria-hidden="true" />
+            Pressure (MSL)
+          </span>
+          <span className="font-mono text-[18px] font-semibold tabular-nums text-dark-on-surface">
+            {fmtNum(current?.pressureMslHpa, ' hPa', 0)}
+          </span>
+          <span className="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+            Surface {fmtNum(current?.surfacePressureHpa, ' hPa', 0)}
+          </span>
+        </div>
+
+        <div className={`flex flex-col gap-1 border p-3 ${highlight('forecast')}`}>
+          <span className="font-mono text-[10px] uppercase text-dark-on-surface-variant">
+            {forecastSummary ? `${forecastSummary.horizonHours}h Range` : 'Forecast'}
+          </span>
+          <span className="font-mono text-[15px] font-semibold tabular-nums text-dark-on-surface">
+            {forecastSummary &&
+            forecastSummary.minTempC !== null &&
+            forecastSummary.maxTempC !== null
+              ? `${forecastSummary.minTempC.toFixed(1)}–${forecastSummary.maxTempC.toFixed(1)}°C`
+              : '—'}
+          </span>
+          <span className="font-mono text-[10px] text-dark-on-surface-variant tabular-nums">
+            {forecastSummary?.totalPrecipMm !== null && forecastSummary?.totalPrecipMm !== undefined
+              ? `Σ ${forecastSummary.totalPrecipMm.toFixed(1)} mm`
+              : 'No precip summary'}
+          </span>
+        </div>
+      </div>
+
+      {requestedFocus.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] text-dark-on-surface-variant">
+          <span className="uppercase tracking-wider">Requested focus:</span>
+          {requestedFocus.map((f) => (
+            <span key={f} className="border border-dark-outline-variant px-2 py-0.5 text-dark-primary">
+              {f.replace(/_/g, ' ')}
+            </span>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
 export function UniversalResearchView({
   result,
   loading,
@@ -171,7 +358,7 @@ export function UniversalResearchView({
   const [draftQuery, setDraftQuery] = useState(result?.query ?? '');
   const [customLocation, setCustomLocation] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [showValidation, setShowValidation] = useState(true);
+  const [showTechnicalDetails, setShowTechnicalDetails] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -262,9 +449,8 @@ export function UniversalResearchView({
               Querying live scientific repositories
             </h2>
             <p className="max-w-md font-body text-[13px] text-dark-on-surface-variant">
-              Classifying discipline intent, auditing provider routing, and
-              fetching live records from OpenAlex, PubMed, Europe PMC, Crossref,
-              arXiv, PubChem, UniProt, NASA Exoplanet Archive, and Open-Meteo.
+              Classifying query intent, selecting only relevant live data
+              providers, and validating returned scientific evidence.
             </p>
           </div>
         </div>
@@ -354,6 +540,14 @@ export function UniversalResearchView({
           const validation = result.validationReport;
           const evidenceItems = result.evidenceItems ?? [];
           const hasCorrections = (validation?.corrections?.length ?? 0) > 0;
+          const responseKind = result.responseKind ?? 'scholarly';
+          const isWeather = responseKind === 'weather' && (result.weatherResults?.length ?? 0) > 0;
+          const isClimateDataset = responseKind === 'climate_dataset';
+          const isNumericalDataset = responseKind === 'numerical_dataset';
+          const isClarification = responseKind === 'clarification' || unifiedStatus === 'NEEDS_INPUT';
+          const isScholarly = !isWeather && !isClimateDataset && !isNumericalDataset && !isClarification;
+          const showMastheadImage = isScholarly && Boolean(imageSrc);
+          const filteredOutCount = result.filteredOutCount ?? 0;
 
           return (
             <div className="flex flex-col gap-8">
@@ -440,19 +634,33 @@ export function UniversalResearchView({
                 </section>
               )}
 
-              {/* Header & Discipline Identification (Dossier Masthead) */}
+              {/* Header & Discipline Identification (Adaptive Masthead) */}
               <section className="grid grid-cols-1 gap-6 border-b border-dark-outline-variant pb-7 lg:grid-cols-12">
-                <div className={`flex flex-col justify-between gap-5 ${imageSrc ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
+                <div className={`flex flex-col justify-between gap-5 ${showMastheadImage ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
                   <div className="flex flex-col gap-2.5">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-wider">
                       <span className="text-dark-primary">
-                        {result.primaryDiscipline}
+                        {isWeather
+                          ? 'LIVE WEATHER MODEL'
+                          : isClimateDataset
+                          ? 'HISTORICAL CLIMATE DATASET'
+                          : isNumericalDataset
+                          ? 'NUMERICAL DATASET'
+                          : result.primaryDiscipline}
                       </span>
-                      {result.secondaryDisciplines.length > 0 && (
+                      {!isWeather && result.secondaryDisciplines.length > 0 && (
                         <>
                           <span className="text-dark-outline">/</span>
                           <span className="text-dark-on-surface-variant">
                             {result.secondaryDisciplines.join(', ')}
+                          </span>
+                        </>
+                      )}
+                      {result.executionPlan && (
+                        <>
+                          <span className="text-dark-outline">/</span>
+                          <span className="text-dark-on-surface-variant">
+                            {result.executionPlan.intent.replace(/_/g, ' ')}
                           </span>
                         </>
                       )}
@@ -484,13 +692,16 @@ export function UniversalResearchView({
                       )}
                       <span>{isResultSaved ? 'Result Saved' : 'Save Dossier'}</span>
                     </button>
-                    <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                      Terms: {result.searchTermsUsed.join(', ')}
-                    </span>
+                    {result.searchTermsUsed.length > 0 && (
+                      <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                        {isWeather || isClimateDataset ? 'Resolved: ' : 'Terms: '}
+                        {result.searchTermsUsed.join(', ')}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                {imageSrc && (
+                {showMastheadImage && imageSrc && (
                   <div className="overflow-hidden border border-dark-outline-variant bg-dark-surface-container-lowest lg:col-span-4">
                     <ImageWithFallback
                       src={imageSrc}
@@ -501,6 +712,42 @@ export function UniversalResearchView({
                   </div>
                 )}
               </section>
+
+              {/* Dedicated Current Weather Conditions Panel */}
+              {isWeather && result.weatherResults && (
+                <section aria-label="Current weather conditions" className="flex flex-col gap-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                      {result.weatherResults.length > 1
+                        ? `Current Conditions Comparison (${result.weatherResults.length} locations)`
+                        : 'Current Weather Conditions'}
+                    </h2>
+                    <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                      Source: Open-Meteo Forecast API · Model Estimate
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    {result.weatherResults.map((entry) => (
+                      <WeatherConditionsCard
+                        key={`${entry.location.name}-${entry.location.latitude}-${entry.location.longitude}`}
+                        entry={entry}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Historical Climate Reanalysis Note */}
+              {isClimateDataset && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-l-2 border-warning/70 bg-warning/5 px-4 py-2.5 font-mono text-[11px] text-warning">
+                  <span>
+                    REANALYSIS / MODELLED TIME SERIES · Open-Meteo ERA5 Historical Archive
+                  </span>
+                  <span className="text-dark-on-surface-variant">
+                    Gridded reanalysis, not a single local rain/temperature gauge
+                  </span>
+                </div>
+              )}
 
               {/* Numerical Evidence Ledger (strictly real retrieved counts/metrics) */}
               {result.numericalEvidence.length > 0 && (
@@ -535,258 +782,89 @@ export function UniversalResearchView({
                 </section>
               )}
 
-              {/* Research Overview & Main Findings (Editorial 2-Column) */}
-              <div className="grid grid-cols-1 gap-8 border-b border-dark-outline-variant pb-8 lg:grid-cols-12">
-                <section className="flex flex-col gap-4 lg:col-span-7">
-                  <div className="sci-dossier-rule pb-2">
-                    <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
-                      Research Overview
-                    </h2>
-                  </div>
-                  <p className="font-body text-[14px] leading-[1.75] text-dark-on-surface-variant">
-                    {result.overview}
-                  </p>
-
-                  {result.scientificExplanations.length > 0 && (
-                    <div className="mt-2 flex flex-col divide-y divide-dark-outline-variant border-t border-dark-outline-variant">
-                      {result.scientificExplanations.map((ex, i) => (
-                        <div key={i} className="flex flex-col gap-1 py-3.5">
-                          <h4 className="font-title text-[14px] font-medium text-dark-primary">
-                            {ex.heading}
-                          </h4>
-                          <p className="font-body text-[13px] leading-relaxed text-dark-on-surface-variant">
-                            {ex.content}
-                          </p>
-                        </div>
-                      ))}
+              {/* Research Overview & Main Findings (Hidden on single-location weather where dedicated conditions card leads) */}
+              {!isWeather && (
+                <div className="grid grid-cols-1 gap-8 border-b border-dark-outline-variant pb-8 lg:grid-cols-12">
+                  <section className="flex flex-col gap-4 lg:col-span-7">
+                    <div className="sci-dossier-rule pb-2">
+                      <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                        {isClimateDataset
+                          ? 'Climate Summary'
+                          : isNumericalDataset
+                          ? 'Dataset Overview'
+                          : 'Research Overview'}
+                      </h2>
                     </div>
-                  )}
-                </section>
-
-                <section className="flex flex-col gap-4 lg:col-span-5 lg:border-l lg:border-dark-outline-variant lg:pl-8">
-                  <div className="sci-dossier-rule pb-2">
-                    <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
-                      Main Findings
-                    </h2>
-                  </div>
-                  {result.mainFindings.length === 0 ? (
-                    <p className="font-body text-[13px] text-dark-on-surface-variant">
-                      No synthesized findings were returned for this query. Inspect the retrieved references below.
+                    <p className="font-body text-[14px] leading-[1.75] text-dark-on-surface-variant">
+                      {result.overview}
                     </p>
-                  ) : (
-                    <ul className="flex flex-col divide-y divide-dark-outline-variant/70">
-                      {result.mainFindings.map((finding, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-3 py-3 font-body text-[13px] leading-relaxed text-dark-on-surface"
-                        >
-                          <span className="mt-0.5 font-mono text-[11px] tabular-nums text-dark-primary">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span>{finding}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              </div>
 
-              {/* Transparent Live Provider Matrix */}
-              <section aria-label="Scientific provider status" className="flex flex-col gap-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
-                    Provider Execution Matrix
-                  </h2>
-                  <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                    {result.providerStatuses.length} queried
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {result.providerStatuses.map((ps) => {
-                    const meta = STATUS_META[ps.status];
-                    const StatusIcon = meta.Icon;
-                    return (
-                      <div
-                        key={ps.provider}
-                        className="flex flex-col gap-1 bg-dark-surface-container-low px-3.5 py-3"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="truncate font-label text-[12px] font-medium text-dark-on-surface">
-                            {ps.label}
-                          </span>
-                          <span
-                            className={`inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase ${meta.colorClass}`}
-                          >
-                            <StatusIcon className="h-3 w-3" />
-                            <span>{meta.label}</span>
-                          </span>
-                        </div>
-                        <span className="truncate font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
-                          {ps.recordCount} records
-                          {ps.latencyMs ? ` · ${ps.latencyMs}ms` : ''}
-                          {ps.cached ? ' · cached' : ''}
-                        </span>
-                        {ps.message && (
-                          <span className="line-clamp-2 font-body text-[11px] text-dark-on-surface-variant/85">
-                            {ps.message}
-                          </span>
-                        )}
+                    {result.scientificExplanations.length > 0 && (
+                      <div className="mt-2 flex flex-col divide-y divide-dark-outline-variant border-t border-dark-outline-variant">
+                        {result.scientificExplanations.map((ex, i) => (
+                          <div key={i} className="flex flex-col gap-1 py-3.5">
+                            <h4 className="font-title text-[14px] font-medium text-dark-primary">
+                              {ex.heading}
+                            </h4>
+                            <p className="font-body text-[13px] leading-relaxed text-dark-on-surface-variant">
+                              {ex.content}
+                            </p>
+                          </div>
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
+                    )}
+                  </section>
 
-              {/* Evidence Provenance Ledger */}
-              {evidenceItems.length > 0 && (
-                <section
-                  aria-label="Evidence provenance classification"
-                  className="flex flex-col gap-3"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
-                      Evidence Provenance Classification
-                    </h2>
-                    <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                      {evidenceItems.length} classified records
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-2 lg:grid-cols-3">
-                    {evidenceItems.map((ev) => {
-                      const evMeta = EVIDENCE_KIND_META[ev.kind];
-                      return (
-                        <div
-                          key={ev.id}
-                          className="flex flex-col gap-1 bg-dark-surface-container-low px-3.5 py-3"
-                        >
-                          <span className={`font-mono text-[10px] font-semibold uppercase tracking-wide ${evMeta.colorClass}`}>
-                            {evMeta.label}
-                          </span>
-                          <span className="font-title text-[12px] font-medium text-dark-on-surface">
-                            {ev.label}
-                          </span>
-                          <span className="font-body text-[11px] leading-snug text-dark-on-surface-variant">
-                            {ev.detail}
-                          </span>
-                          <span className="font-mono text-[10px] text-dark-on-surface-variant/75">
-                            Source: {ev.source}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
+                  <section className="flex flex-col gap-4 lg:col-span-5 lg:border-l lg:border-dark-outline-variant lg:pl-8">
+                    <div className="sci-dossier-rule pb-2">
+                      <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                        {isClimateDataset || isNumericalDataset ? 'Key Measurements' : 'Main Findings'}
+                      </h2>
+                    </div>
+                    {result.mainFindings.length === 0 ? (
+                      <p className="font-body text-[13px] text-dark-on-surface-variant">
+                        {isScholarly
+                          ? 'No synthesized findings were returned for this query. Inspect the retrieved references below.'
+                          : 'No additional summary observations were returned for this dataset.'}
+                      </p>
+                    ) : (
+                      <ul className="flex flex-col divide-y divide-dark-outline-variant/70">
+                        {result.mainFindings.map((finding, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-3 py-3 font-body text-[13px] leading-relaxed text-dark-on-surface"
+                          >
+                            <span className="mt-0.5 font-mono text-[11px] tabular-nums text-dark-primary">
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span>{finding}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                </div>
               )}
 
-              {/* Collapsible Validation & Self-Correction Ledger */}
-              {validation && (
-                <section className="border-y border-dark-outline-variant">
-                  <button
-                    type="button"
-                    onClick={() => setShowValidation((prev) => !prev)}
-                    className="flex w-full items-center justify-between gap-3 py-3.5 text-left transition-colors hover:bg-dark-surface-container-low/50 px-1"
-                  >
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <ShieldCheck
-                        className={`h-4 w-4 ${validation.passed ? 'text-success' : 'text-warning'}`}
-                      />
-                      <span className="font-title text-[14px] font-semibold text-dark-on-surface">
-                        Validation & Self-Correction Report
-                      </span>
-                      <span className="font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
-                        {validation.corrections.length} audits ·{' '}
-                        {validation.duplicatesRemoved} duplicates removed ·{' '}
-                        {validation.unitConversionsApplied} unit conversions
-                      </span>
-                    </div>
-                    {showValidation ? (
-                      <ChevronUp className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
-                    )}
-                  </button>
-
-                  {showValidation && (
-                    <div className="flex flex-col gap-4 border-t border-dark-outline-variant py-4">
-                      <div className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-3 lg:grid-cols-5">
-                        <div className="bg-dark-surface-container-low px-3 py-2.5">
-                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Duplicates Removed</div>
-                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                            {validation.duplicatesRemoved}
-                          </div>
-                        </div>
-                        <div className="bg-dark-surface-container-low px-3 py-2.5">
-                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Missing Abstracts</div>
-                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                            {validation.missingValuesDetected}
-                          </div>
-                        </div>
-                        <div className="bg-dark-surface-container-low px-3 py-2.5">
-                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Charts Rejected</div>
-                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                            {validation.invalidChartsRejected}
-                          </div>
-                        </div>
-                        <div className="bg-dark-surface-container-low px-3 py-2.5">
-                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Unit Conversions</div>
-                          <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
-                            {validation.unitConversionsApplied}
-                          </div>
-                        </div>
-                        <div className="bg-dark-surface-container-low px-3 py-2.5">
-                          <div className="font-mono text-[10px] text-dark-on-surface-variant">Temporal Coverage</div>
-                          <div className="font-mono text-[14px] font-semibold tabular-nums text-dark-primary">
-                            {validation.temporalCoverage || '—'}
-                          </div>
-                        </div>
-                      </div>
-
-                      {hasCorrections ? (
-                        <div className="flex flex-col divide-y divide-dark-outline-variant border-y border-dark-outline-variant">
-                          {validation.corrections.map((c) => (
-                            <div
-                              key={c.id}
-                              className="flex flex-col gap-1 bg-dark-surface-container-low/40 px-3 py-2.5"
-                            >
-                              <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-                                <span
-                                  className={
-                                    c.severity === 'corrected'
-                                      ? 'text-success'
-                                      : c.severity === 'warning'
-                                      ? 'text-warning'
-                                      : 'text-dark-primary'
-                                  }
-                                >
-                                  {c.severity.toUpperCase()}
-                                </span>
-                                <span className="text-dark-outline">·</span>
-                                <span className="text-dark-on-surface-variant">{c.category}</span>
-                                {c.originalValue && c.correctedValue && (
-                                  <>
-                                    <span className="text-dark-outline">·</span>
-                                    <span className="text-dark-secondary">
-                                      {c.originalValue} → {c.correctedValue}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-                              <p className="font-body text-[12px] text-dark-on-surface">
-                                <span className="font-medium">Detected:</span> {c.detected}
-                              </p>
-                              <p className="font-body text-[12px] text-dark-on-surface-variant">
-                                <span className="font-medium text-dark-on-surface">Action:</span> {c.actionTaken}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="font-body text-[12px] text-dark-on-surface-variant">
-                          No routing mismatches, duplicate records, or unit issues required automatic correction for this query.
-                        </p>
-                      )}
-                    </div>
-                  )}
+              {/* Compact Summary Strip on Weather Queries */}
+              {isWeather && result.mainFindings.length > 0 && (
+                <section className="flex flex-col gap-2 border-b border-dark-outline-variant pb-6">
+                  <h2 className="font-mono text-[11px] uppercase tracking-wider text-dark-on-surface-variant">
+                    Condition Summary
+                  </h2>
+                  <ul className="flex flex-col divide-y divide-dark-outline-variant/70">
+                    {result.mainFindings.map((finding, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-3 py-2 font-body text-[13px] text-dark-on-surface"
+                      >
+                        <span className="mt-0.5 font-mono text-[11px] tabular-nums text-dark-primary">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span>{finding}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </section>
               )}
 
@@ -891,107 +969,111 @@ export function UniversalResearchView({
               </section>
             ))}
 
-          {/* Live Peer-Reviewed References (Selective White Editorial Paper Cards) */}
-          <section className="flex flex-col gap-4 border-t border-dark-outline-variant pt-7">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
-                References & Citations ({result.papers.length})
-              </h2>
-              <span className="font-mono text-[11px] text-dark-on-surface-variant">
-                Verified from live APIs · Default format: {defaultCitationFormat}
-              </span>
-            </div>
-
-            {result.papers.length === 0 ? (
-              <p className="font-body text-[13px] text-dark-on-surface-variant">
-                No papers returned by the enabled scholarly providers for this search query.
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
-                {result.papers.map((paper, idx) => {
-                  const isSaved = savedPaperIds.has(paper.id);
-                  const copyText =
-                    defaultCitationFormat === 'BibTeX'
-                      ? formatPaperBibtex(paper)
-                      : formatPaperApa(paper);
-                  const ck = `${paper.id}-copy`;
-                  return (
-                    <article
-                      key={paper.id}
-                      className="flex flex-col justify-between gap-2 rounded-sm border border-paper-rule bg-paper-surface p-4 text-paper-ink shadow-xs"
-                    >
-                      <div className="flex flex-col gap-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono text-sky-800">
-                            [{idx + 1}] {paper.source} · {paper.year ?? 'n.d.'}
-                            {paper.doi ? ` · DOI ${paper.doi}` : ''}
-                            {typeof paper.citationCount === 'number'
-                              ? ` · ${paper.citationCount.toLocaleString()} cit.`
-                              : ''}
-                          </span>
-                          <div className="flex items-center gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(ck, copyText)}
-                              className="inline-flex items-center gap-1 font-label text-[11px] text-slate-600 hover:text-sky-800"
-                            >
-                              {copiedKey === ck ? (
-                                <>
-                                  <Check className="h-3.5 w-3.5 text-emerald-700" />
-                                  <span className="text-emerald-700">Copied</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3.5 w-3.5" />
-                                  <span>{defaultCitationFormat}</span>
-                                </>
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onToggleSavePaper(paper)}
-                              className={`inline-flex items-center gap-1 font-label text-[11px] ${
-                                isSaved
-                                  ? 'text-sky-800 font-medium'
-                                  : 'text-slate-600 hover:text-slate-900'
-                              }`}
-                            >
-                              {isSaved ? (
-                                <BookmarkCheck className="h-3.5 w-3.5" />
-                              ) : (
-                                <Bookmark className="h-3.5 w-3.5" />
-                              )}
-                              <span>{isSaved ? 'Saved' : 'Save'}</span>
-                            </button>
-                          </div>
-                        </div>
-                        <h3 className="font-headline text-[17px] font-semibold leading-snug text-paper-ink">
-                          {paper.title}
-                        </h3>
-                        <p className="font-body text-[12px] text-paper-muted">
-                          {paper.authors.join(', ')} — <em>{paper.journal}</em>
-                        </p>
-                        {paper.abstract && (
-                          <p className="line-clamp-3 font-body text-[12px] leading-relaxed text-slate-700">
-                            {paper.abstract}
-                          </p>
-                        )}
-                      </div>
-                      <a
-                        href={paper.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex w-fit items-center gap-1 border-t border-paper-rule pt-2 font-label text-[12px] font-medium text-sky-700 hover:underline"
-                      >
-                        <span>Open source record</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </article>
-                  );
-                })}
+          {/* Live Peer-Reviewed References — Shown for scholarly queries (or when papers exist) */}
+          {(isScholarly || result.papers.length > 0) && (
+            <section className="flex flex-col gap-4 border-t border-dark-outline-variant pt-7">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-headline text-[22px] font-semibold text-dark-on-surface">
+                  References & Citations ({result.papers.length})
+                </h2>
+                <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                  Verified from live APIs · Default format: {defaultCitationFormat}
+                </span>
               </div>
-            )}
-          </section>
+
+              {result.papers.length === 0 ? (
+                <p className="font-body text-[13px] text-dark-on-surface-variant">
+                  {filteredOutCount > 0
+                    ? `No relevant papers matched this query (${filteredOutCount} off-topic upstream ${filteredOutCount === 1 ? 'record was' : 'records were'} filtered out by relevance validation).`
+                    : 'No papers returned by the enabled scholarly providers for this search query.'}
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+                  {result.papers.map((paper, idx) => {
+                    const isSaved = savedPaperIds.has(paper.id);
+                    const copyText =
+                      defaultCitationFormat === 'BibTeX'
+                        ? formatPaperBibtex(paper)
+                        : formatPaperApa(paper);
+                    const ck = `${paper.id}-copy`;
+                    return (
+                      <article
+                        key={paper.id}
+                        className="flex flex-col justify-between gap-2 rounded-sm border border-paper-rule bg-paper-surface p-4 text-paper-ink shadow-xs"
+                      >
+                        <div className="flex flex-col gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                            <span className="font-mono text-sky-800">
+                              [{idx + 1}] {paper.source} · {paper.year ?? 'n.d.'}
+                              {paper.doi ? ` · DOI ${paper.doi}` : ''}
+                              {typeof paper.citationCount === 'number'
+                                ? ` · ${paper.citationCount.toLocaleString()} cit.`
+                                : ''}
+                            </span>
+                            <div className="flex items-center gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(ck, copyText)}
+                                className="inline-flex items-center gap-1 font-label text-[11px] text-slate-600 hover:text-sky-800"
+                              >
+                                {copiedKey === ck ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                                    <span className="text-emerald-700">Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3.5 w-3.5" />
+                                    <span>{defaultCitationFormat}</span>
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onToggleSavePaper(paper)}
+                                className={`inline-flex items-center gap-1 font-label text-[11px] ${
+                                  isSaved
+                                    ? 'text-sky-800 font-medium'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                {isSaved ? (
+                                  <BookmarkCheck className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Bookmark className="h-3.5 w-3.5" />
+                                )}
+                                <span>{isSaved ? 'Saved' : 'Save'}</span>
+                              </button>
+                            </div>
+                          </div>
+                          <h3 className="font-headline text-[17px] font-semibold leading-snug text-paper-ink">
+                            {paper.title}
+                          </h3>
+                          <p className="font-body text-[12px] text-paper-muted">
+                            {paper.authors.join(', ')} — <em>{paper.journal}</em>
+                          </p>
+                          {paper.abstract && (
+                            <p className="line-clamp-3 font-body text-[12px] leading-relaxed text-slate-700">
+                              {paper.abstract}
+                            </p>
+                          )}
+                        </div>
+                        <a
+                          href={paper.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-fit items-center gap-1 border-t border-paper-rule pt-2 font-label text-[12px] font-medium text-sky-700 hover:underline"
+                        >
+                          <span>Open source record</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Methodology, Limitations & Related Research */}
           <div className="grid grid-cols-1 gap-8 border-t border-dark-outline-variant pt-7 lg:grid-cols-2">
@@ -1042,6 +1124,274 @@ export function UniversalResearchView({
               )}
             </section>
           </div>
+
+          {/* Collapsed-by-Default Technical Details & Provider Diagnostics */}
+          <section className="border-y border-dark-outline-variant">
+            <button
+              type="button"
+              onClick={() => setShowTechnicalDetails((prev) => !prev)}
+              aria-expanded={showTechnicalDetails}
+              className="flex w-full items-center justify-between gap-3 px-1 py-3.5 text-left transition-colors hover:bg-dark-surface-container-low/50"
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <ShieldCheck
+                  className={`h-4 w-4 ${validation?.passed !== false ? 'text-success' : 'text-warning'}`}
+                />
+                <span className="font-title text-[14px] font-semibold text-dark-on-surface">
+                  Technical Details & Provider Diagnostics
+                </span>
+                <span className="font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
+                  {result.providerStatuses.length} queried
+                  {filteredOutCount > 0 ? ` · ${filteredOutCount} filtered out` : ''}
+                  {validation ? ` · ${validation.corrections.length} audits` : ''}
+                </span>
+              </div>
+              {showTechnicalDetails ? (
+                <ChevronUp className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
+              ) : (
+                <ChevronDown className="h-4 w-4 shrink-0 text-dark-on-surface-variant" />
+              )}
+            </button>
+
+            {showTechnicalDetails && (
+              <div className="flex flex-col gap-6 border-t border-dark-outline-variant py-5">
+                {/* Execution Plan Summary */}
+                {result.executionPlan && (
+                  <div className="flex flex-col gap-3">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                      Execution Plan
+                    </h3>
+                    <div className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-3 lg:grid-cols-6">
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Intent</div>
+                        <div className="font-mono text-[12px] font-medium text-dark-primary">
+                          {result.executionPlan.intent}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Response Kind</div>
+                        <div className="font-mono text-[12px] font-medium text-dark-on-surface">
+                          {result.executionPlan.responseKind}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Domain</div>
+                        <div className="font-mono text-[12px] text-dark-on-surface">
+                          {result.executionPlan.domain}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Time Scope</div>
+                        <div className="font-mono text-[12px] text-dark-on-surface">
+                          {result.executionPlan.timeScope}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Evidence Type</div>
+                        <div className="font-mono text-[12px] text-dark-on-surface">
+                          {result.executionPlan.evidenceType}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Filtered Out</div>
+                        <div className="font-mono text-[12px] tabular-nums text-dark-on-surface">
+                          {filteredOutCount}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-2 font-mono text-[11px] sm:grid-cols-2">
+                      <div className="border border-dark-outline-variant bg-dark-surface-container-low px-3 py-2">
+                        <span className="text-dark-on-surface-variant">Selected providers: </span>
+                        <span className="text-success">
+                          {result.executionPlan.selectedProviders.length > 0
+                            ? result.executionPlan.selectedProviders.join(', ')
+                            : 'none'}
+                        </span>
+                      </div>
+                      <div className="border border-dark-outline-variant bg-dark-surface-container-low px-3 py-2">
+                        <span className="text-dark-on-surface-variant">Excluded providers: </span>
+                        <span className="text-dark-on-surface-variant">
+                          {result.executionPlan.excludedProviders.length > 0
+                            ? result.executionPlan.excludedProviders.join(', ')
+                            : 'none'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Provider Execution Matrix */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                      Provider Execution Matrix
+                    </h3>
+                    <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                      {result.providerStatuses.length} queried
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {result.providerStatuses.map((ps) => {
+                      const meta = STATUS_META[ps.status];
+                      const StatusIcon = meta.Icon;
+                      return (
+                        <div
+                          key={ps.provider}
+                          className="flex flex-col gap-1 bg-dark-surface-container-low px-3.5 py-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate font-label text-[12px] font-medium text-dark-on-surface">
+                              {ps.label}
+                            </span>
+                            <span
+                              className={`inline-flex shrink-0 items-center gap-1 font-mono text-[10px] uppercase ${meta.colorClass}`}
+                            >
+                              <StatusIcon className="h-3 w-3" />
+                              <span>{meta.label}</span>
+                            </span>
+                          </div>
+                          <span className="truncate font-mono text-[11px] tabular-nums text-dark-on-surface-variant">
+                            {ps.recordCount} records
+                            {ps.latencyMs ? ` · ${ps.latencyMs}ms` : ''}
+                            {ps.cached ? ' · cached' : ''}
+                          </span>
+                          {ps.message && (
+                            <span className="line-clamp-2 font-body text-[11px] text-dark-on-surface-variant/85">
+                              {ps.message}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Evidence Provenance Ledger */}
+                {evidenceItems.length > 0 && (
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                        Evidence Provenance Classification
+                      </h3>
+                      <span className="font-mono text-[11px] text-dark-on-surface-variant">
+                        {evidenceItems.length} classified records
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-2 lg:grid-cols-3">
+                      {evidenceItems.map((ev) => {
+                        const evMeta = EVIDENCE_KIND_META[ev.kind];
+                        return (
+                          <div
+                            key={ev.id}
+                            className="flex flex-col gap-1 bg-dark-surface-container-low px-3.5 py-3"
+                          >
+                            <span className={`font-mono text-[10px] font-semibold uppercase tracking-wide ${evMeta.colorClass}`}>
+                              {evMeta.label}
+                            </span>
+                            <span className="font-title text-[12px] font-medium text-dark-on-surface">
+                              {ev.label}
+                            </span>
+                            <span className="font-body text-[11px] leading-snug text-dark-on-surface-variant">
+                              {ev.detail}
+                            </span>
+                            <span className="font-mono text-[10px] text-dark-on-surface-variant/75">
+                              Source: {ev.source}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Validation & Self-Correction Ledger */}
+                {validation && (
+                  <div className="flex flex-col gap-3">
+                    <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-dark-on-surface-variant">
+                      Validation & Self-Correction Report
+                    </h3>
+                    <div className="grid grid-cols-2 gap-px border border-dark-outline-variant bg-dark-outline-variant sm:grid-cols-3 lg:grid-cols-5">
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Duplicates Removed</div>
+                        <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                          {validation.duplicatesRemoved}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Missing Abstracts</div>
+                        <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                          {validation.missingValuesDetected}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Charts Rejected</div>
+                        <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                          {validation.invalidChartsRejected}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Unit Conversions</div>
+                        <div className="font-mono text-[16px] font-semibold tabular-nums text-dark-on-surface">
+                          {validation.unitConversionsApplied}
+                        </div>
+                      </div>
+                      <div className="bg-dark-surface-container-low px-3 py-2.5">
+                        <div className="font-mono text-[10px] text-dark-on-surface-variant">Temporal Coverage</div>
+                        <div className="font-mono text-[14px] font-semibold tabular-nums text-dark-primary">
+                          {validation.temporalCoverage || '—'}
+                        </div>
+                      </div>
+                    </div>
+
+                    {hasCorrections ? (
+                      <div className="flex flex-col divide-y divide-dark-outline-variant border-y border-dark-outline-variant">
+                        {validation.corrections.map((c) => (
+                          <div
+                            key={c.id}
+                            className="flex flex-col gap-1 bg-dark-surface-container-low/40 px-3 py-2.5"
+                          >
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+                              <span
+                                className={
+                                  c.severity === 'corrected'
+                                    ? 'text-success'
+                                    : c.severity === 'warning'
+                                    ? 'text-warning'
+                                    : 'text-dark-primary'
+                                }
+                              >
+                                {c.severity.toUpperCase()}
+                              </span>
+                              <span className="text-dark-outline">·</span>
+                              <span className="text-dark-on-surface-variant">{c.category}</span>
+                              {c.originalValue && c.correctedValue && (
+                                <>
+                                  <span className="text-dark-outline">·</span>
+                                  <span className="text-dark-secondary">
+                                    {c.originalValue} → {c.correctedValue}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                            <p className="font-body text-[12px] text-dark-on-surface">
+                              <span className="font-medium">Detected:</span> {c.detected}
+                            </p>
+                            <p className="font-body text-[12px] text-dark-on-surface-variant">
+                              <span className="font-medium text-dark-on-surface">Action:</span> {c.actionTaken}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="font-body text-[12px] text-dark-on-surface-variant">
+                        No routing mismatches, duplicate records, or unit issues required automatic correction for this query.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
         </div>
           );
         })()}

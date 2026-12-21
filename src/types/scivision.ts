@@ -38,6 +38,70 @@ export type ResearchStatus =
   | 'PROVIDER_FAILURE'
   | 'VALIDATION_FAILURE';
 
+export type QueryIntent =
+  | 'current_weather'
+  | 'weather_forecast'
+  | 'historical_climate'
+  | 'climate_comparison'
+  | 'scholarly_research'
+  | 'numerical_dataset';
+
+export type ResponseKind =
+  | 'weather'
+  | 'climate_dataset'
+  | 'scholarly'
+  | 'numerical_dataset'
+  | 'clarification';
+
+export interface ExecutionPlan {
+  intent: QueryIntent;
+  responseKind: ResponseKind;
+  domain: string;
+  requestedInfo: string[];
+  locations: string[];
+  timeScope: 'current' | 'forecast' | 'historical' | 'unspecified';
+  evidenceType:
+    | 'live_model_weather'
+    | 'reanalysis_timeseries'
+    | 'scholarly_literature'
+    | 'catalog_dataset';
+  selectedProviders: ProviderName[];
+  excludedProviders: ProviderName[];
+}
+
+export interface WeatherResultLocation {
+  name: string;
+  region?: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  elevation: number | null;
+  matchedFrom?: string;
+}
+
+export interface WeatherResultEntry {
+  location: WeatherResultLocation;
+  current: LiveWeatherSnapshot | null;
+  hourly: HourlyWeatherPoint[];
+  requestedFocus: string[];
+  forecastSummary?: {
+    minTempC: number | null;
+    maxTempC: number | null;
+    totalPrecipMm: number | null;
+    maxWindKmh: number | null;
+    horizonHours: number;
+  };
+  historicalSummary?: {
+    startYear: number;
+    endYear: number;
+    meanTempC: number | null;
+    meanAnnualPrecipMm: number | null;
+    latestYear: string;
+    latestMeanTempC: number | null;
+  };
+}
+
 export type EvidenceKind =
   | 'original_observation'
   | 'retrieved_dataset'
@@ -136,6 +200,8 @@ export interface DynamicChartSpec {
   yUnit?: string;
   series: ChartSeriesSpec[];
   source: string;
+  provenance?: string;
+  dateRange?: string;
   data: Record<string, string | number | null>[];
 }
 
@@ -197,6 +263,11 @@ export interface ResearchResponse {
   createdAt: string;
   status?: ResearchStatus;
   overallStatus: ProviderStatusState;
+  intent?: QueryIntent;
+  responseKind?: ResponseKind;
+  executionPlan?: ExecutionPlan;
+  weatherResults?: WeatherResultEntry[];
+  filteredOutCount?: number;
   primaryDiscipline: string;
   secondaryDisciplines: string[];
   routingRationale: string;
@@ -282,6 +353,90 @@ export interface GeoLocationResult {
   elevation: number | null;
   timezone: string;
   population: number | null;
+  kind?: 'city' | 'region' | 'landmark' | 'coordinates';
+  source?: 'open_meteo' | 'nominatim' | 'coordinates' | 'reference_region';
+}
+
+export interface MonthlyClimatologyPoint {
+  month: string;
+  monthIndex: number;
+  tempMeanC: number | null;
+  tempMaxC: number | null;
+  tempMinC: number | null;
+  precipMmDay: number | null;
+  precipMmMonth: number | null;
+  humidityPct: number | null;
+  windSpeedKmh: number | null;
+  solarIrradianceKwhM2Day: number | null;
+}
+
+export interface SeasonalClimatologySummary {
+  season: 'DJF' | 'MAM' | 'JJA' | 'SON';
+  label: string;
+  meanTempC: number | null;
+  totalPrecipMm: number | null;
+  meanHumidityPct: number | null;
+  meanWindKmh: number | null;
+  meanSolarKwhM2Day: number | null;
+}
+
+export interface ClimateClimatologyResponse {
+  latitude: number;
+  longitude: number;
+  elevation: number | null;
+  periodRange: string;
+  sources: string[];
+  annual: {
+    tempMeanC: number | null;
+    tempMaxC: number | null;
+    tempMinC: number | null;
+    annualPrecipMm: number | null;
+    humidityPct: number | null;
+    windSpeedKmh: number | null;
+    solarIrradianceKwhM2Day: number | null;
+    seasonalAmplitudeC: number | null;
+  };
+  monthly: MonthlyClimatologyPoint[];
+  seasonal: SeasonalClimatologySummary[];
+  status: ProviderStatus;
+}
+
+export interface TerrainSample {
+  lat: number;
+  lon: number;
+  elevationM: number | null;
+}
+
+export interface TerrainProfileResponse {
+  centerElevationM: number | null;
+  minElevationM: number | null;
+  maxElevationM: number | null;
+  reliefM: number | null;
+  radiusDeg: number;
+  samples: TerrainSample[];
+  status: ProviderStatus;
+}
+
+export interface ClimateGraphExplanation {
+  graphId: string;
+  title: string;
+  whatIsMeasured: string;
+  pattern: string;
+  whyItMatters: string;
+  limitation: string;
+}
+
+export interface ClimateExplanationResponse {
+  mode: 'ai_gemini' | 'data_grounded_scientific';
+  modelLabel: string;
+  locationOverview: string;
+  climateOverview: string;
+  howItWorks: Array<{ heading: string; content: string }>;
+  interestingFacts: string[];
+  graphExplanations: ClimateGraphExplanation[];
+  limitations: string[];
+  generatedAt: string;
+  status: ProviderStatus;
 }
 
 export interface LiveWeatherSnapshot {
